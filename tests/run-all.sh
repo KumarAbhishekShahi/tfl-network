@@ -5,7 +5,7 @@
 # Env: BASE (app URL), EMAIL, PASS (owner login), MYSQL_CMD (e.g. "mysql -hdb -uroot -proot tfl_network")
 set -u
 cd "$(dirname "$0")/.."
-export BASE=${BASE:-http://127.0.0.1:8080} EMAIL=${EMAIL:-owner@example.com} PASS=${PASS:-TestPass123!}
+export BASE=${BASE:-http://127.0.0.1:8070} EMAIL=${EMAIL:-owner@example.com} PASS=${PASS:-TestPass123!}
 FAIL=0
 echo "▶ PHP lint"
 while IFS= read -r f; do php -l "$f" >/dev/null || { echo "  ✗ $f"; FAIL=1; }; done < <(find connect tests -name '*.php' -not -path 'connect/assets/*')

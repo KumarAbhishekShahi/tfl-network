@@ -24,7 +24,7 @@ jobs:
       ADMIN_PASSWORD: CiPassword123!
       EMAIL: owner@example.com
       PASS: CiPassword123!
-      BASE: http://127.0.0.1:8080
+      BASE: http://127.0.0.1:8070
       MYSQL_CMD: mysql -h127.0.0.1 -uroot -proot tfl_network
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
       - name: Install app (CLI installer)
         run: php connect/tools/install-cli.php
       - name: Start PHP server
-        run: php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php > /tmp/server.log 2>&1 &
+        run: php -S 127.0.0.1:8070 -t connect connect/tools/dev-router.php > /tmp/server.log 2>&1 &
       - name: Full suite
         run: bash tests/run-all.sh
       - name: Server log on failure

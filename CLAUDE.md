@@ -61,9 +61,9 @@ docker/ Dockerfile docker-compose.yml Makefile .github/ .vscode/   dev + CI only
 ## Commands
 | Task | Command |
 |---|---|
-| Docker stack (app + DB + Xdebug) | `make up` → http://localhost:8080 (owner@example.com / ChangeMe123!) |
+| Docker stack (app + DB + Xdebug) | `make up` → http://localhost:8070 (owner@example.com / ChangeMe123!) |
 | All tests in Docker | `make test` |
-| Native dev server | `php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php` |
+| Native dev server | `php -S 127.0.0.1:8070 -t connect connect/tools/dev-router.php` |
 | Install / migrate (CLI) | `php connect/tools/install-cli.php` (env: DB_*, ADMIN_*, LOAD_DEMO=1) |
 | Quick tests (no server) | `tests/run-all.sh --quick` |
 | Full tests | `BASE=… EMAIL=… PASS=… MYSQL_CMD="mysql -h… tfl_network" tests/run-all.sh` |

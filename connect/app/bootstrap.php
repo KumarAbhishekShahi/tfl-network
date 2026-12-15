@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Internal folders (app, config, database, tools) are blocked by .htaccess.
 define('APP_ROOT', dirname(__DIR__));
 define('PUBLIC_ROOT', APP_ROOT);
-define('CONFIG_FILE', APP_ROOT . '/config/config.php');
+define('CONFIG_FILE', getenv('TFL_CONFIG') ?: APP_ROOT . '/config/config.php'); // TFL_CONFIG lets tests use a throwaway config
 
 spl_autoload_register(function (string $class): void {
     $prefix = 'App\\';

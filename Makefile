@@ -1,7 +1,7 @@
 # TFL Connect — common dev commands (Docker Desktop)
 .PHONY: up down logs test test-quick shell db pma reset lint
-up:          ## start app + DB at http://localhost:8080
-	docker compose up -d --build --wait && echo "→ http://localhost:8080  (owner@example.com / ChangeMe123!)"
+up:          ## start app + DB at http://localhost:8070
+	docker compose up -d --build --wait && echo "→ http://localhost:8070  (owner@example.com / ChangeMe123!)"
 down:        ## stop stack
 	docker compose down
 logs:        ## follow app logs

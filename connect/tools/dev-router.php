@@ -1,6 +1,6 @@
 <?php
 // Local dev only (php -S ignores .htaccess, so mirror its rules here):
-//   php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php
+//   php -S 127.0.0.1:8070 -t connect connect/tools/dev-router.php
 $root = dirname(__DIR__);
 $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 if (preg_match('#^/(app|config|database|tools)(/|$)|/\.|\.(sql|md|sh|log|ini|dist)$#i', $path)) { http_response_code(403); echo 'Forbidden'; return true; }

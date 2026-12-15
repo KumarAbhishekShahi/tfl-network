@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test: signs in, loads demo data, requests every page and API, fails on non-200 or PHP errors.
-# Usage: BASE=http://127.0.0.1:8080 EMAIL=... PASS=... tests/smoke.sh
+# Usage: BASE=http://127.0.0.1:8070 EMAIL=... PASS=... tests/smoke.sh
 set -u
-BASE=${BASE:-http://127.0.0.1:8080}; J=$(mktemp); FAIL=0
+BASE=${BASE:-http://127.0.0.1:8070}; J=$(mktemp); FAIL=0
 tok() { curl -s -c $J -b $J "$BASE$1" | grep -o 'name="csrf" content="[^"]*"\|name="_csrf" value="[^"]*"' | head -1 | sed 's/.*\(content\|value\)="//;s/"//'; }
 T=$(tok /login)
 curl -s -c $J -b $J -o /dev/null -X POST "$BASE/login" --data-urlencode "_csrf=$T" --data-urlencode "email=$EMAIL" --data-urlencode "password=$PASS"

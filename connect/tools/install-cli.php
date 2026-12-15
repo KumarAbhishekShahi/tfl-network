@@ -8,6 +8,6 @@ $db = ['host' => $env('DB_HOST', '127.0.0.1'), 'port' => (int) $env('DB_PORT', '
 for ($i = 1; $i <= 30; $i++) {   // wait for the database container
     try { \App\Core\DB::connect($db); break; } catch (\Throwable $e) { if ($i === 30) { fwrite(STDERR, "DB not reachable: {$e->getMessage()}\n"); exit(1); } sleep(2); }
 }
-\App\Services\Installer::run($db, $env('ADMIN_NAME', 'Owner'), $env('ADMIN_EMAIL', 'owner@example.com'), $env('ADMIN_PASSWORD', 'ChangeMe123!'), $env('APP_URL', 'http://localhost:8080'));
+\App\Services\Installer::run($db, $env('ADMIN_NAME', 'Owner'), $env('ADMIN_EMAIL', 'owner@example.com'), $env('ADMIN_PASSWORD', 'ChangeMe123!'), $env('APP_URL', 'http://localhost:8070'));
 if ($env('LOAD_DEMO') === '1' && (int) \App\Core\DB::val('SELECT COUNT(*) FROM contacts WHERE is_demo = 1') === 0) { \App\Services\Demo::load(); echo "Demo data loaded\n"; }
 echo "TFL Connect installed. Sign in as " . $env('ADMIN_EMAIL', 'owner@example.com') . "\n";

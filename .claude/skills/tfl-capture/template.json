@@ -1,0 +1,13 @@
+{
+  "contact": "Name | id | {\"name\":\"New Person\",\"org\":\"Org\",\"city\":\"\",\"phone\":\"\",\"email\":\"\",\"role\":\"\",\"how_met\":\"\"}",
+  "update": {"how_they_help": "", "what_they_do": "", "expertise": "", "how_i_help": "", "role": "", "city": "", "strength": 3, "cadence_days": 30},
+  "notes_append": "free text, date-stamped and appended to notes",
+  "pillars": ["Academy"],
+  "interaction": {"type": "call|meeting|whatsapp|email|linkedin|event|other", "when": "YYYY-MM-DD [HH:MM]", "summary": "", "outcome": "", "sentiment": 0, "pillar": ""},
+  "commitments": [{"owner": "me|them", "title": "", "due": "YYYY-MM-DD"}],
+  "followups": [{"kind": "meeting|call|followup", "title": "", "when": "YYYY-MM-DD HH:MM", "duration_min": 30, "location": "", "agenda": ""}],
+  "shares": [{"direction": "to_them|from_them", "title": "", "url": "", "notes": ""}],
+  "referrals": [{"referred": "contact name|id", "referred_name": "if not a contact", "purpose": "", "pillar": "", "status": "requested|made|met|converted|stalled"}],
+  "opportunity": {"title": "", "type": "project|consulting|training|partnership|speaking|faculty|hiring|investment|other", "pillar": "", "org": "", "value": 0, "probability": 20, "stage": "identified|contacted|discussing|proposal|won|lost|parked", "next_step": "", "next_step_date": ""},
+  "ask": {"title": "", "pillar": "", "details": "", "keywords": "", "needed_by": ""}
+}
