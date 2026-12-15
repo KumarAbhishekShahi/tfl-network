@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "bmewburn.vscode-intelephense-client",
+    "xdebug.php-debug",
+    "ms-azuretools.vscode-docker",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-mysql",
+    "bierner.markdown-mermaid",
+    "editorconfig.editorconfig",
+    "github.vscode-github-actions"
+  ]
+}

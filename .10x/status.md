@@ -1,6 +1,4 @@
-# Status: v1.0 delivered 2026-12-15
-- Phase 0–3: ✅ (spec, ADR-001, plan)
-- Phase 4 Implementation: ✅ all 20 features
-- Phase 5 Verification: ✅ 19 unit, 45 smoke, 17 flow checks; visual QA desktop/mobile/dark
-- Phase 6 Delivery: ✅ README deploy guide; awaiting cPanel deploy by owner
-Next (phase 2): AI summaries/drafts, email digest, Google Calendar sync, 2FA
+# Status
+- v1.0.0 delivered 2026-12-15 (CR-0001) — 19 unit, 45 smoke, 17 flow checks green
+- Dev kit added (ADR-002): CLAUDE.md, .claude agents/commands/skill/hook, CR process, FEATURES/TEST-PLAN/CHANGELOG, Docker + Xdebug, GitHub Actions CI, VS Code tasks/launch
+- Next: owner deploys to cPanel; phase-2 candidates in docs/FEATURES.md (AI-01, NTF-01, CAL-02, AUTH-05, INT-03) — raise CRs via /new-cr

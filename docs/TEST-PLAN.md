@@ -1,0 +1,29 @@
+# Test plan
+
+| Layer | File | Runs where | What |
+|---|---|---|---|
+| Lint | `tests/run-all.sh` | everywhere + Claude hook on every edit | `php -l` on all PHP |
+| Unit | `tests/run.php` | no server/DB needed | Warmth (PPL-07), Matcher (MAT-01), CSV import (DAT-01), helpers |
+| Smoke | `tests/smoke.sh` | running app + DB | 44 routes/APIs/exports return 200 with no PHP notices; 404 page |
+| Flows | `tests/flows.sh` | running app + DB | Auth/CSRF (AUTH-01..03), quick log side-effects (INT-02), kanban API (OPP-02), alert snooze (ALR-04), photo upload + XSS + bad upload (PPL-01, PPL-06), import dedupe + export (DAT-01/02), delete cascade, login throttle |
+| Visual | manual / Playwright | desktop 1440, mobile 390, dark | UX-01, ALR-02, DSH-01 |
+| CI | `.github/workflows/ci.yml` | GitHub, every push/PR | native PHP 8.3 + MariaDB job and Docker job, both run `tests/run-all.sh` |
+
+## Feature → test map
+| Feature | Unit | Smoke | Flows |
+|---|---|---|---|
+| AUTH-01..03 | | ✓ | ✓ |
+| PPL-01, PPL-06 | | ✓ | ✓ |
+| PPL-07 | ✓ | ✓ | |
+| INT-02 | | ✓ | ✓ |
+| CMT-01, SHR-01 | | ✓ | ✓ |
+| ALR-01, ALR-04 | | ✓ (`/api/alerts`) | ✓ |
+| OPP-02 | | ✓ | ✓ |
+| MAT-01 | ✓ | ✓ | |
+| DAT-01, DAT-02 | ✓ | ✓ | ✓ |
+| everything else | | ✓ | |
+
+## Adding tests for a CR
+- Pure logic → put it in a Service and add `t('…', cond)` in `tests/run.php`.
+- New page or API → add its path to the list in `tests/smoke.sh`.
+- Behaviour, side effects or security → add a block in `tests/flows.sh` (use `$U` for unique data; query the DB with `q "SQL"`).

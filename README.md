@@ -34,11 +34,17 @@ Live at **connect.thefinalleap.top** · PHP 8.1+ · MySQL/MariaDB · no framewor
 
 Permissions: `config/` must be writable during install (755); `public/uploads/` must be writable (755).
 
-## Local development
-```bash
-mysql -uroot -e "CREATE DATABASE tfl_network; CREATE USER 'tfl'@'localhost' IDENTIFIED BY 'tflpass'; GRANT ALL ON tfl_network.* TO 'tfl'@'localhost';"
-php -S 127.0.0.1:8080 -t public tools/dev-router.php   # then open /install.php
-```
+## Develop in VS Code with Claude Code + Docker Desktop
+1. Open the folder in VS Code and accept the recommended extensions (Claude Code, Intelephense, PHP Debug, Docker, SQLTools, Mermaid preview).
+2. `make up` (or **Run Task → Docker: up**). The app is at http://localhost:8080 with demo data. Sign in as `owner@example.com` / `ChangeMe123!` (change these with `ADMIN_EMAIL` / `ADMIN_PASSWORD` in a `.env` file).
+3. Edit files and refresh the browser: the source is mounted live into the container.
+4. `make test` (or **Run Task → Test: all**) runs lint, unit, smoke and flow tests inside the container.
+5. Debug: **Run and Debug → Listen for Xdebug (Docker)**, then add `?XDEBUG_TRIGGER=1` to any URL.
+6. Database: `make pma` opens phpMyAdmin at :8081, or use SQLTools (preconfigured on port 3307).
+
+**Working with Claude:** `CLAUDE.md` holds the context and rules. `.claude/` holds the role agents (product-owner, architect, php-developer, qa-engineer, security-reviewer, devops), slash commands (`/new-cr`, `/implement-cr`, `/test`, `/review`, `/release`, `/status`), the `tfl-connect-dev` skill, and a hook that lint-checks every PHP edit. Every change goes through a CR in `docs/cr/`, tracked against `docs/FEATURES.md` and `docs/TEST-PLAN.md`.
+
+Without Docker: create a MySQL database, run `php tools/install-cli.php` with `DB_*` and `ADMIN_*` env vars, then `php -S 127.0.0.1:8080 -t public tools/dev-router.php`.
 
 ## Tests
 ```bash

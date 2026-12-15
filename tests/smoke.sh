@@ -14,7 +14,8 @@ check() {
     echo "FAIL $code $1"; echo "$out" | grep -iE 'Fatal|Warning|Notice|Deprecated|Uncaught|went wrong' | head -3; FAIL=1
   else echo "ok   $1"; fi
 }
-first() { mysql -N -u${DBU:-root} ${DB:-tfl_network} -e "select id from $1 order by id limit 1" 2>/dev/null || echo 1; }
+MYSQL_CMD=${MYSQL_CMD:-mysql -uroot tfl_network}
+first() { $MYSQL_CMD -N -e "select id from $1 order by id limit 1" 2>/dev/null || echo 1; }
 PID=$(first contacts); OID=$(first organisations); FID=$(first followups); OPID=$(first opportunities); PRID=$(first projects); AID=$(first asks)
 for u in / /people "/people?view=table" "/people?sort=warmth&warmth=hot" /people/new "/people/$PID" "/people/$PID/edit" /orgs /orgs/$OID /interactions /followups "/followups?tab=overdue" "/followups?tab=done" /followups/$FID \
   /commitments "/commitments?show=all" /referrals /opportunities "/opportunities?pillar=1" /opportunities/$OPID /projects /projects/$PRID /pillars /pillars/academy /pillars/strategy \

@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Core\{DB, Csrf};
+use App\Core\Csrf;
 
 $locked = is_file(CONFIG_FILE);
 $errors = []; $done = false;
@@ -21,23 +21,7 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($name === '') $errors[] = 'Enter your name.';
     if (!$errors) {
         try {
-            $pdo = DB::connect($db);
-            foreach (['schema.sql', 'seed.sql'] as $f) {
-                $sql = (string) file_get_contents(APP_ROOT . '/database/' . $f);
-                foreach (preg_split('/;\s*\n/', $sql) as $stmt) {
-                    $stmt = trim(preg_replace('/^\s*--.*$/m', '', $stmt));
-                    if ($stmt !== '') $pdo->exec($stmt);
-                }
-            }
-            if ((int) DB::val('SELECT COUNT(*) FROM users') === 0) {
-                DB::insert('users', ['name' => $name, 'email' => $email, 'password_hash' => password_hash($pw, PASSWORD_DEFAULT)]);
-            }
-            $cfg = "<?php\nreturn " . var_export([
-                'app_name' => 'TFL Connect', 'base_url' => $base ?: 'https://connect.thefinalleap.top', 'timezone' => 'Asia/Kolkata', 'currency' => '₹',
-                'db' => $db, 'debug' => false,
-            ], true) . ";\n";
-            if (@file_put_contents(CONFIG_FILE, $cfg) === false) throw new RuntimeException('Could not write config/config.php — make the config folder writable (755) and retry.');
-            @chmod(CONFIG_FILE, 0640);
+            \App\Services\Installer::run($db, $name, $email, $pw, $base);
             $done = true;
         } catch (Throwable $e) {
             $errors[] = $e->getMessage();

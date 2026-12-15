@@ -1,0 +1,14 @@
+{
+  "files.associations": { "*.php": "php" },
+  "editor.tabSize": 4,
+  "[javascript]": { "editor.tabSize": 2 },
+  "[css]": { "editor.tabSize": 2 },
+  "[yaml]": { "editor.tabSize": 2 },
+  "intelephense.environment.phpVersion": "8.1.0",
+  "intelephense.files.exclude": ["**/public/assets/vendor/**", "**/.git/**"],
+  "files.exclude": { "**/public/assets/vendor": false },
+  "search.exclude": { "public/assets/vendor/**": true },
+  "sqltools.connections": [
+    { "name": "TFL Connect (Docker)", "driver": "MariaDB", "server": "127.0.0.1", "port": 3307, "database": "tfl_network", "username": "tfl", "password": "tflpass" }
+  ]
+}

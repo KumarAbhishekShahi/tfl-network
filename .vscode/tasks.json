@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Docker: up (app + DB)", "type": "shell", "command": "docker compose up -d --build --wait && echo 'Open http://localhost:8080'", "problemMatcher": [] },
+    { "label": "Docker: down", "type": "shell", "command": "docker compose down", "problemMatcher": [] },
+    { "label": "Docker: logs", "type": "shell", "command": "docker compose logs -f app", "isBackground": true, "problemMatcher": [] },
+    { "label": "Docker: phpMyAdmin", "type": "shell", "command": "docker compose --profile tools up -d && echo 'Open http://localhost:8081'", "problemMatcher": [] },
+    { "label": "Docker: reset DB (DESTROYS local data)", "type": "shell", "command": "docker compose down -v && docker compose up -d --build --wait", "problemMatcher": [] },
+    { "label": "Test: all (in Docker)", "type": "shell", "command": "docker compose exec -T app tests/run-all.sh", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "Test: quick (lint + unit, native)", "type": "shell", "command": "tests/run-all.sh --quick", "group": "test", "problemMatcher": [] },
+    { "label": "PHP: lint current file", "type": "shell", "command": "php -l ${file}", "problemMatcher": [] },
+    { "label": "Native: dev server :8080", "type": "shell", "command": "php -S 127.0.0.1:8080 -t public tools/dev-router.php", "isBackground": true, "problemMatcher": [] },
+    { "label": "Native: install/migrate (CLI)", "type": "shell", "command": "php tools/install-cli.php", "problemMatcher": [] }
+  ]
+}

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Lint · unit · smoke · flows (PHP 8.3 + MariaDB)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11
+        env: { MARIADB_ROOT_PASSWORD: root, MARIADB_DATABASE: tfl_network, MARIADB_USER: tfl, MARIADB_PASSWORD: tflpass }
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: tfl
+      DB_PASS: tflpass
+      ADMIN_EMAIL: owner@example.com
+      ADMIN_PASSWORD: CiPassword123!
+      EMAIL: owner@example.com
+      PASS: CiPassword123!
+      BASE: http://127.0.0.1:8080
+      MYSQL_CMD: mysql -h127.0.0.1 -uroot -proot tfl_network
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: pdo_mysql, gd, mbstring, coverage: none }
+      - name: Quick checks (lint + unit)
+        run: bash tests/run-all.sh --quick
+      - name: Install app (CLI installer)
+        run: php tools/install-cli.php
+      - name: Start PHP server
+        run: php -S 127.0.0.1:8080 -t public tools/dev-router.php > /tmp/server.log 2>&1 &
+      - name: Full suite
+        run: bash tests/run-all.sh
+      - name: Server log on failure
+        if: failure()
+        run: cat /tmp/server.log
+
+  docker:
+    name: Docker image + tests in container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & start stack
+        run: docker compose up -d --build --wait
+      - name: Run all tests inside the app container
+        run: docker compose exec -T app tests/run-all.sh
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color

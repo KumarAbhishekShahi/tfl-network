@@ -1,0 +1,51 @@
+# Local desktop stack:  docker compose up -d   →  http://localhost:8080  (owner@example.com / ChangeMe123!)
+# Tests:                docker compose exec app tests/run-all.sh
+# DB browser:           docker compose --profile tools up -d  →  http://localhost:8081
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: tfl_network
+      MARIADB_USER: tfl
+      MARIADB_PASSWORD: tflpass
+    volumes: [dbdata:/var/lib/mysql]
+    ports: ["3307:3306"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: { context: ., target: dev }
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8080:80"]
+    environment:
+      DB_HOST: db
+      DB_NAME: tfl_network
+      DB_USER: tfl
+      DB_PASS: tflpass
+      ADMIN_NAME: ${ADMIN_NAME:-Kumar Abhishek Shahi}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-owner@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
+      APP_URL: http://localhost:8080
+      APP_DEBUG: "1"
+      LOAD_DEMO: ${LOAD_DEMO:-1}
+      # used by tests/run-all.sh inside the container
+      BASE: http://localhost
+      EMAIL: ${ADMIN_EMAIL:-owner@example.com}
+      PASS: ${ADMIN_PASSWORD:-ChangeMe123!}
+      MYSQL_CMD: mysql -hdb -uroot -proot tfl_network
+    volumes:
+      - ./:/var/www/html          # live-edit from VS Code
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: [tools]
+    depends_on: [db]
+    environment: { PMA_HOST: db, PMA_USER: root, PMA_PASSWORD: root }
+    ports: ["8081:80"]
+
+volumes:
+  dbdata:
