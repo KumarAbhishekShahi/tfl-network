@@ -5,7 +5,7 @@
 | Lint | `tests/run-all.sh` | everywhere + Claude hook on every edit | `php -l` on all PHP |
 | Unit | `tests/run.php` | no server/DB needed | Warmth (PPL-07), Matcher (MAT-01), CSV import (DAT-01), helpers |
 | Smoke | `tests/smoke.sh` | running app + DB | 44 routes/APIs/exports return 200 with no PHP notices; 404 page |
-| Flows | `tests/flows.sh` | running app + DB | Auth/CSRF (AUTH-01..03), quick log side-effects (INT-02), kanban API (OPP-02), alert snooze (ALR-04), photo upload + XSS + bad upload (PPL-01, PPL-06), import dedupe + export (DAT-01/02), delete cascade, login throttle |
+| Flows | `tests/flows.sh` | running app + DB | Web-root lockdown of app/config/database/tools (OPS-04), Auth/CSRF (AUTH-01..03), quick log side-effects (INT-02), kanban API (OPP-02), alert snooze (ALR-04), photo upload + XSS + bad upload (PPL-01, PPL-06), import dedupe + export (DAT-01/02), delete cascade, login throttle |
 | Visual | manual / Playwright | desktop 1440, mobile 390, dark | UX-01, ALR-02, DSH-01 |
 | CI | `.github/workflows/ci.yml` | GitHub, every push/PR | native PHP 8.3 + MariaDB job and Docker job, both run `tests/run-all.sh` |
 

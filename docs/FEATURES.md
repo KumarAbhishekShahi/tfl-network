@@ -46,11 +46,12 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 | DAT-02 | Export CSV (injection-safe), vCard, full JSON backup | `/settings/export/*` | flows, smoke | ✅ |
 | DAT-03 | Demo data load / clear | `Services/Demo` | smoke | ✅ |
 | UX-01 | Design system (brand colours, dark mode, responsive, animations) | `app.css` | visual | ✅ |
-| UX-02 | PWA (manifest, icons, static-asset service worker) | `public/manifest.json`, `sw.js` | manual | ✅ |
+| UX-02 | PWA (manifest, icons, static-asset service worker) | `connect/manifest.json`, `sw.js` | manual | ✅ |
 | UX-03 | Guide page with flowcharts | `/guide` | smoke | ✅ |
 | OPS-01 | Web installer + CLI installer + idempotent migrations | `Services/Installer` | CI | ✅ |
 | OPS-02 | Docker stack (app+Xdebug, MariaDB, phpMyAdmin) | `docker-compose.yml` | CI docker job | ✅ |
 | OPS-03 | GitHub Actions CI (native + docker) | `.github/workflows/ci.yml` | — | ✅ |
+| OPS-04 | Single `connect/` folder = subdomain docroot; internal folders blocked (CR-0002) | `connect/.htaccess`, `*/.htaccess`, dev-router | flows: 10 blocked paths | ✅ |
 
 ## Planned (phase 2)
 | ID | Feature | Status |

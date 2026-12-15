@@ -19,4 +19,4 @@ pma:         ## phpMyAdmin at http://localhost:8081
 reset:       ## DESTROY local DB volume and reinstall with demo data
 	docker compose down -v && docker compose up -d --build --wait
 lint:
-	find app public tools tests -name '*.php' -exec php -l {} \; | grep -v 'No syntax errors' || true
+	find connect tests -name '*.php' -not -path 'connect/assets/*' -exec php -l {} \; | grep -v 'No syntax errors' || true

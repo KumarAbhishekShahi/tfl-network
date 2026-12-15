@@ -1,5 +1,5 @@
 <?php
-// Copy to config/config.php (the installer does this for you). Keep this folder OUTSIDE the web root.
+// The installer generates config/config.php from this. The config/ folder is blocked from the web by config/.htaccess and ../.htaccess.
 return [
     'app_name' => 'TFL Connect',
     'base_url' => 'https://connect.thefinalleap.top', // no trailing slash

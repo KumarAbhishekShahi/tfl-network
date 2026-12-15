@@ -15,7 +15,7 @@
   <div class="card reveal"><div class="card-head"><span class="ico-bubble amber"><?= icon('download') ?></span><h2>Export &amp; backup</h2></div>
     <p class="small muted"><?= $counts['people'] ?> people · <?= $counts['conversations'] ?> conversations · <?= $counts['opportunities'] ?> opportunities</p>
     <div class="btn-group"><a class="btn" href="/settings/export/csv"><?= icon('file-spreadsheet') ?>Contacts CSV</a><a class="btn" href="/settings/export/vcf"><?= icon('contact') ?>vCard (phone)</a><a class="btn" href="/settings/export/json"><?= icon('database-backup') ?>Full JSON backup</a></div>
-    <p class="tiny muted mt-s">For a complete backup also use cPanel → Backup → MySQL database + the <code>public/uploads</code> folder.</p></div>
+    <p class="tiny muted mt-s">For a complete backup also use cPanel → Backup → MySQL database + the <code>connect/uploads</code> folder.</p></div>
   <div class="card reveal"><div class="card-head"><span class="ico-bubble violet"><?= icon('wand-sparkles') ?></span><h2>Demo data</h2></div>
     <?php if ($demo): ?><p class="small">Demo data is loaded (<?= $demo ?> sample people). Remove it before you go live — your own records are untouched.</p>
       <form method="post" action="/settings/demo" data-confirm="Remove all demo people, deals, projects and asks?"><?= csrf_field() ?><input type="hidden" name="action" value="clear"><button class="btn btn-danger"><?= icon('trash-2') ?>Remove demo data</button></form>

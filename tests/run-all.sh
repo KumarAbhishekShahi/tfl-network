@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 export BASE=${BASE:-http://127.0.0.1:8080} EMAIL=${EMAIL:-owner@example.com} PASS=${PASS:-TestPass123!}
 FAIL=0
 echo "▶ PHP lint"
-while IFS= read -r f; do php -l "$f" >/dev/null || { echo "  ✗ $f"; FAIL=1; }; done < <(find app public tools tests -name '*.php')
+while IFS= read -r f; do php -l "$f" >/dev/null || { echo "  ✗ $f"; FAIL=1; }; done < <(find connect tests -name '*.php' -not -path 'connect/assets/*')
 [ $FAIL = 0 ] && echo "  ✓ all PHP files parse"
 echo "▶ Unit tests"; php tests/run.php || FAIL=1
 if [ "${1:-}" != "--quick" ]; then

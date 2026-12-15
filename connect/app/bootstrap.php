@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
+// connect/ is both the app root and the web root (subdomain document root).
+// Internal folders (app, config, database, tools) are blocked by .htaccess.
 define('APP_ROOT', dirname(__DIR__));
-define('PUBLIC_ROOT', APP_ROOT . '/public');
+define('PUBLIC_ROOT', APP_ROOT);
 define('CONFIG_FILE', APP_ROOT . '/config/config.php');
 
 spl_autoload_register(function (string $class): void {

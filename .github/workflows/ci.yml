@@ -33,9 +33,9 @@ jobs:
       - name: Quick checks (lint + unit)
         run: bash tests/run-all.sh --quick
       - name: Install app (CLI installer)
-        run: php tools/install-cli.php
+        run: php connect/tools/install-cli.php
       - name: Start PHP server
-        run: php -S 127.0.0.1:8080 -t public tools/dev-router.php > /tmp/server.log 2>&1 &
+        run: php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php > /tmp/server.log 2>&1 &
       - name: Full suite
         run: bash tests/run-all.sh
       - name: Server log on failure

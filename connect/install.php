@@ -4,7 +4,7 @@ declare(strict_types=1);
  * One-time installer: writes config/config.php, creates tables, seeds pillars, creates the owner account.
  * Locks itself once config exists. Delete this file after install for extra safety.
  */
-require dirname(__DIR__) . '/app/bootstrap.php';
+require __DIR__ . '/app/bootstrap.php';
 
 use App\Core\Csrf;
 
@@ -35,10 +35,10 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="auth-wrap"><div class="auth-card">
   <div class="auth-brand"><img src="/assets/img/logo.svg" alt="" width="44" height="44"><div><b>TFL Connect</b><span>Installer</span></div></div>
   <?php if ($locked && !$done): ?>
-    <h1>Already installed</h1><p class="muted">Configuration exists, so the installer is locked. You can delete <code>public/install.php</code>.</p>
+    <h1>Already installed</h1><p class="muted">Configuration exists, so the installer is locked. You can delete <code>install.php</code>.</p>
     <a class="btn btn-primary btn-block" href="/login">Go to sign in</a>
   <?php elseif ($done): ?>
-    <h1>You're all set 🎉</h1><p class="muted">Tables created, pillars seeded and your owner account is ready. For extra safety, delete <code>public/install.php</code> now.</p>
+    <h1>You're all set 🎉</h1><p class="muted">Tables created, pillars seeded and your owner account is ready. For extra safety, delete <code>install.php</code> now.</p>
     <a class="btn btn-primary btn-block" href="/login">Sign in</a>
   <?php else: ?>
     <h1>Set up your network hub</h1><p class="muted">Create a MySQL database + user in cPanel first, then fill this in.</p>

@@ -8,6 +8,8 @@ q() { $MYSQL_CMD -N -e "$1"; }
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 c=$(code "$BASE/people"); [ "$c" = 302 ] && ok "anonymous request redirects to login" || bad "anon got $c"
 c=$(code -H 'X-Requested-With: fetch' "$BASE/api/alerts"); [ "$c" = 401 ] && ok "anonymous API → 401" || bad "anon api $c"
+for p in /config/config.php /config/config.example.php /app/bootstrap.php /app/Core/DB.php /database/schema.sql /tools/install-cli.php /.htaccess /uploads/.htaccess /app/ /config/; do
+  c=$(code "$BASE$p"); [ "$c" = 403 ] || [ "$c" = 404 ] && ok "internal path blocked: $p ($c)" || bad "EXPOSED $p → $c"; done
 T=$(curl -s -c $J -b $J "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//')
 curl -s -c $J -b $J -o /dev/null -X POST "$BASE/login" --data-urlencode "_csrf=$T" --data-urlencode "email=$EMAIL" --data-urlencode "password=$PASS"
 T=$(curl -s -c $J -b $J "$BASE/" | grep -o 'name="csrf" content="[^"]*"' | sed 's/.*content="//;s/"//')
@@ -32,17 +34,17 @@ else bad "no alerts generated from demo data"; fi
 php -r '$i=imagecreatetruecolor(40,40); imagefill($i,0,0,imagecolorallocate($i,236,143,16)); imagepng($i,"/tmp/p.png");'
 curl -s -b $J -o /dev/null -X POST "$BASE/people" -F "_csrf=$T" --form-string 'first_name=<script>alert(1)</script>' -F last_name=Test -F "photo=@/tmp/p.png;type=image/png" -F "pillars[]=1" -F "tags=qa, xss"
 NID=$(q "select id from contacts where last_name='Test' order by id desc limit 1"); PH=$(q "select photo from contacts where id=$NID")
-[[ "$PH" =~ ^[a-f0-9]{24}\.jpg$ ]] && [ -f "${UPLOADS:-public/uploads}/$PH" ] && ok "photo upload re-encoded to $PH" || bad "photo: '$PH'"
+[[ "$PH" =~ ^[a-f0-9]{24}\.jpg$ ]] && [ -f "${UPLOADS:-connect/uploads}/$PH" ] && ok "photo upload re-encoded to $PH" || bad "photo: '$PH'"
 curl -s -b $J "$BASE/people/$NID" | grep -q '<script>alert(1)</script>' && bad "XSS: raw script rendered" || ok "user input HTML-escaped on profile"
 echo '<?php echo 1;' > /tmp/evil.php
 curl -s -b $J -o /dev/null -X POST "$BASE/people/$NID" -F "_csrf=$T" -F first_name=Evil -F "photo=@/tmp/evil.php;type=image/png"
-[ -z "$(ls ${UPLOADS:-public/uploads} | grep -i php)" ] && ok "non-image upload rejected" || bad "php file stored!"
+[ -z "$(ls ${UPLOADS:-connect/uploads} | grep -i php)" ] && ok "non-image upload rejected" || bad "php file stored!"
 printf 'First Name,Last Name,Email Address,Company,Position\nZed,Import,zed@x.com,Zeta,PM\nZed,Import,zed@x.com,Zeta,PM\n' > /tmp/i.csv
 curl -s -b $J -o /dev/null -X POST "$BASE/settings/import" -F "_csrf=$T" -F "csv=@/tmp/i.csv" -F tag=import-test
 [ "$(q "select count(*) from contacts where email='zed@x.com'")" = 1 ] && ok "CSV import with dedupe" || bad "import"
 curl -s -b $J "$BASE/settings/export/csv" | grep -q "zed@x.com" && ok "CSV export contains data" || bad "export"
 curl -s -b $J -o /dev/null -X POST "$BASE/people/$NID/delete" --data-urlencode "_csrf=$T"
-[ "$(q "select count(*) from contacts where id=$NID")" = 0 ] && [ ! -f "${UPLOADS:-public/uploads}/$PH" ] && ok "delete removes person + photo" || bad "delete"
+[ "$(q "select count(*) from contacts where id=$NID")" = 0 ] && [ ! -f "${UPLOADS:-connect/uploads}/$PH" ] && ok "delete removes person + photo" || bad "delete"
 # Throttle (run last; uses a throwaway attempt counter)
 q "delete from login_attempts"
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 "$BASE/login"; T2=$(curl -s -c /tmp/j2 -b /tmp/j2 "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//'); curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 -X POST "$BASE/login" --data-urlencode "_csrf=$T2" -d email=x@y.z -d password=wrong; done

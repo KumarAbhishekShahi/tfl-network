@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Core\DB;
 
-/** Shared by the web installer (public/install.php) and the CLI (tools/install-cli.php). */
+/** Shared by the web installer (connect/install.php) and the CLI (tools/install-cli.php). */
 final class Installer
 {
     public static function run(array $db, string $name, string $email, string $password, string $baseUrl, bool $writeConfig = true): void

@@ -17,9 +17,9 @@
       "Bash(git log:*)"
     ],
     "deny": [
-      "Read(config/config.php)",
-      "Edit(config/config.php)",
-      "Edit(public/assets/vendor/**)",
+      "Read(connect/config/config.php)",
+      "Edit(connect/config/config.php)",
+      "Edit(connect/assets/vendor/**)",
       "Bash(git push --force:*)",
       "Bash(docker compose down -v:*)"
     ]

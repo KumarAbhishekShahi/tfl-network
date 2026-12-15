@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql gd \
     && a2enmod rewrite headers deflate \
     && rm -rf /var/lib/apt/lists/*
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+# Subdomain document root = connect/ (same as cPanel)
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/connect
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
  && sed -ri 's!AllowOverride None!AllowOverride All!g' /etc/apache2/apache2.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-tfl.ini
@@ -14,7 +15,7 @@ COPY docker/entrypoint.sh /usr/local/bin/tfl-entrypoint
 RUN chmod +x /usr/local/bin/tfl-entrypoint
 WORKDIR /var/www/html
 COPY --chown=www-data:www-data . .
-RUN mkdir -p public/uploads config && chown -R www-data:www-data public/uploads config
+RUN mkdir -p connect/uploads connect/config && chown -R www-data:www-data connect/uploads connect/config
 ENTRYPOINT ["tfl-entrypoint"]
 CMD ["apache2-foreground"]
 

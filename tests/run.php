@@ -1,7 +1,7 @@
 <?php
 // Unit tests for pure logic. Run: php tests/run.php
 declare(strict_types=1);
-require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../connect/app/bootstrap.php';
 use App\Services\{Warmth, Matcher, ImportExport};
 
 $pass = 0; $fail = 0;

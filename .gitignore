@@ -1,7 +1,9 @@
 # Secrets & runtime data — never commit
-config/config.php
-public/uploads/*
-!public/uploads/.htaccess
-!public/uploads/.gitkeep
+connect/config/config.php
+connect/uploads/*
+!connect/uploads/.htaccess
+!connect/uploads/.gitkeep
 *.log
+*.zip
+.env
 .DS_Store

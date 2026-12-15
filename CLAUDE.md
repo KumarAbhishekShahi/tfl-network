@@ -8,23 +8,32 @@ Pillars (seeded, editable): **Academy · Studio · Excellence · AI-SDLC · AI A
 
 ## Stack and hard constraints
 - PHP **8.1+** (Docker/CI run 8.3), MySQL/MariaDB, **no framework and no Composer**. Deploys by upload or git pull to **cPanel shared hosting**.
-- Front end: vanilla JS (`public/assets/js/app.js`, `viz.js`) and one CSS design system (`public/assets/css/app.css`). **No build step.**
-- Vendored libraries only (`public/assets/vendor/`): Chart.js 4.4.1, vis-network 9.1.9, Mermaid 10.9.1, Lucide 0.460.0. **Never add CDN links.** The CSP is `'self'`.
-- Web root = `public/`. `app/`, `config/`, `database/` must stay outside it.
+- Front end: vanilla JS (`connect/assets/js/app.js`, `viz.js`) and one CSS design system (`connect/assets/css/app.css`). **No build step.**
+- Vendored libraries only (`connect/assets/vendor/`): Chart.js 4.4.1, vis-network 9.1.9, Mermaid 10.9.1, Lucide 0.460.0. **Never add CDN links.** The CSP is `'self'`.
+- **Deployable unit = `connect/`** — it is the subdomain document root and holds `index.php` plus `app/ config/ database/ tools/ assets/ uploads/`. Upload/pull only this folder to the server.
+- Internal folders inside it (`app`, `config`, `database`, `tools`) are **blocked twice**: rules in `connect/.htaccess` and a `Require all denied` `.htaccess` in each folder (mirrored by `connect/tools/dev-router.php` for `php -S`). Never remove these; any new internal folder must get the same treatment and a check in `tests/flows.sh`.
+- Everything outside `connect/` (tests, docs, Docker, CI, .claude, .10x) is dev-only and never deployed.
 
 ## Map
 ```
-public/index.php         ALL routes (Router) + security headers + error handling
-public/install.php       web installer → App\Services\Installer
-app/Core/                DB (PDO helpers: q/all/one/val/insert/update/tx), Router, Auth, Csrf, View, helpers.php
-app/Services/            Alerts (reminders), Warmth (score), Matcher (who-can-help), Contacts, Upload, ImportExport, Demo, Installer
-app/Controllers/         one per module, thin
-app/Views/               layout.php, partials/modals.php (quick-add forms), <module>/*.php
-database/schema.sql      source of truth; database/migrations/NNNN-*.sql for changes (idempotent)
-tests/                   run.php (unit), smoke.sh (every route), flows.sh (functional+security), run-all.sh
-docs/                    FEATURES.md (feature IDs), cr/ (change requests), TEST-PLAN.md, CHANGELOG.md
-.10x/                    spec, ADRs, per-role decision logs, status, handoff, reviews (team memory)
-.claude/                 agents (roles), commands (workflows), skills, hooks, settings
+connect/                         ← subdomain document root (deploy this folder)
+  index.php                      ALL routes (Router) + security headers + error handling
+  install.php                    web installer → App\Services\Installer
+  .htaccess                      front controller + blocks app/config/database/tools + HTTPS
+  app/Core/                      DB (PDO helpers: q/all/one/val/insert/update/tx), Router, Auth, Csrf, View, helpers.php
+  app/Services/                  Alerts, Warmth, Matcher, Contacts, Upload, ImportExport, Demo, Installer
+  app/Controllers/               one per module, thin
+  app/Views/                     layout.php, partials/modals.php (quick-add forms), <module>/*.php
+  config/                        config.example.php; config.php is generated + git-ignored
+  database/schema.sql            source of truth; database/migrations/NNNN-*.sql for changes (idempotent)
+  tools/                         install-cli.php (Docker/CI/cPanel Terminal), dev-router.php (php -S)
+  assets/  uploads/              public static files / re-encoded profile photos
+  manifest.json sw.js robots.txt
+tests/                           run.php (unit), smoke.sh (every route), flows.sh (functional+security), run-all.sh
+docs/                            FEATURES.md (feature IDs), cr/ (change requests), TEST-PLAN.md, CHANGELOG.md
+.10x/                            spec, ADRs, per-role decision logs, status, handoff, reviews (team memory)
+.claude/                         agents (roles), commands (workflows), skills, hooks, settings
+docker/ Dockerfile docker-compose.yml Makefile .github/ .vscode/   dev + CI only
 ```
 
 ## How we work: every change is a CR
@@ -44,18 +53,18 @@ docs/                    FEATURES.md (feature IDs), cr/ (change requests), TEST-
 - **Validation:** whitelist enums (`opp_stages()`, `interaction_types()` …), clamp numbers, `nullable()` / `int_or_null()` for optional fields.
 - **Views:** use helpers (`avatar()`, `pillar_chip()`, `icon()`, `empty_state()`, `contact_select()`, `due_label()`). Page JS goes inside `start_script()…end_script()`; vendor libraries via `need('chart.umd.min.js')`.
 - **Design system:** brand blue `#1F51C6`, amber `#EC8F10`, navy `#0B1640`, Plus Jakarta Sans. Use CSS variables and existing components (`.card`, `.hero`, `.chip`, `.kpi`, `.list-item`, `.tabs`, `.k-card` …). Support dark mode (`[data-theme=dark]`) and mobile (≤980px, ≤640px).
-- **Schema changes:** update `schema.sql` **and** add an idempotent migration in `database/migrations/`.
+- **Schema changes:** update `schema.sql` **and** add an idempotent migration in `connect/database/migrations/`.
 - **Alerts:** keys must stay deterministic (`fu:ID`, `cm:ID`, `op:ID:DATE`, `cold:ID:YYYYMM`, `bd:ID:YYYY`, `ask:ID`). The `alertAction` regex validates them.
-- Keep controllers thin. Put business logic in `app/Services/` so it can be unit-tested.
-- Never commit `config/config.php`, uploads, dumps or real contact data.
+- Keep controllers thin. Put business logic in `connect/app/Services/` so it can be unit-tested.
+- Never commit `connect/config/config.php`, uploads, dumps or real contact data.
 
 ## Commands
 | Task | Command |
 |---|---|
 | Docker stack (app + DB + Xdebug) | `make up` → http://localhost:8080 (owner@example.com / ChangeMe123!) |
 | All tests in Docker | `make test` |
-| Native dev server | `php -S 127.0.0.1:8080 -t public tools/dev-router.php` |
-| Install / migrate (CLI) | `php tools/install-cli.php` (env: DB_*, ADMIN_*, LOAD_DEMO=1) |
+| Native dev server | `php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php` |
+| Install / migrate (CLI) | `php connect/tools/install-cli.php` (env: DB_*, ADMIN_*, LOAD_DEMO=1) |
 | Quick tests (no server) | `tests/run-all.sh --quick` |
 | Full tests | `BASE=… EMAIL=… PASS=… MYSQL_CMD="mysql -h… tfl_network" tests/run-all.sh` |
 | DB browser | `docker compose --profile tools up -d` → http://localhost:8081 |

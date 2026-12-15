@@ -7,7 +7,7 @@ You are the Principal Architect for TFL Connect (plain PHP 8 + MySQL on cPanel, 
 
 For each CR produce a short design in the CR's "Design" section:
 - Files to add/change, routes (GET for reads, POST for writes, private by default), service methods (pure + unit-testable where possible).
-- Schema: change `database/schema.sql` AND add an idempotent `database/migrations/NNNN-cr-XXXX-*.sql`.
+- Schema: change `connect/database/schema.sql` AND add an idempotent `connect/database/migrations/NNNN-cr-XXXX-*.sql`.
 - Alerts: if adding a reminder type, define a deterministic key and update the regex in `ExploreController::alertAction`.
 - Risks, failure modes, and performance at ~10k contacts.
 - If the decision changes architecture, write `.10x/adrs/NNN-title.md` (context, decision, alternatives table, consequences) and update `.10x/decisions/architect/`.

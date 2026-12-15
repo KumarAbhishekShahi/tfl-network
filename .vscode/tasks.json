@@ -9,7 +9,7 @@
     { "label": "Test: all (in Docker)", "type": "shell", "command": "docker compose exec -T app tests/run-all.sh", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
     { "label": "Test: quick (lint + unit, native)", "type": "shell", "command": "tests/run-all.sh --quick", "group": "test", "problemMatcher": [] },
     { "label": "PHP: lint current file", "type": "shell", "command": "php -l ${file}", "problemMatcher": [] },
-    { "label": "Native: dev server :8080", "type": "shell", "command": "php -S 127.0.0.1:8080 -t public tools/dev-router.php", "isBackground": true, "problemMatcher": [] },
-    { "label": "Native: install/migrate (CLI)", "type": "shell", "command": "php tools/install-cli.php", "problemMatcher": [] }
+    { "label": "Native: dev server :8080", "type": "shell", "command": "php -S 127.0.0.1:8080 -t connect connect/tools/dev-router.php", "isBackground": true, "problemMatcher": [] },
+    { "label": "Native: install/migrate (CLI)", "type": "shell", "command": "php connect/tools/install-cli.php", "problemMatcher": [] }
   ]
 }
