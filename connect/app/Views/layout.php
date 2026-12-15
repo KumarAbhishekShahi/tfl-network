@@ -118,7 +118,7 @@ foreach (pillars() as $p) $cmdStatic[] = ['group' => 'Pillars', 'label' => $p['l
   <div class="cmdk-box">
     <div class="cmdk-in"><?= icon('search') ?><input type="text" placeholder="Search people, skills, companies, deals… or type an action" aria-label="Search"><kbd>Esc</kbd></div>
     <div class="cmdk-list"></div>
-    <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> anywhere</span></div>
+    <div class="cmdk-foot"><span><kbd>/</kbd> search · <kbd>n</kbd> add · <kbd>g</kbd> <kbd>d</kbd> go</span><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> anywhere</span></div>
   </div>
 </div>
 <script type="application/json" id="cmdk-static"><?= json_encode($cmdStatic, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>

@@ -2,7 +2,7 @@
 // Unit tests for pure logic. Run: php tests/run.php
 declare(strict_types=1);
 require __DIR__ . '/../connect/app/bootstrap.php';
-use App\Services\{Warmth, Matcher, ImportExport, Graph, Hubs};
+use App\Services\{Warmth, Matcher, ImportExport, Graph, Hubs, Today};
 
 $pass = 0; $fail = 0;
 function t(string $name, bool $ok): void { global $pass, $fail; $ok ? $pass++ : $fail++; echo ($ok ? "  ✓ " : "  ✗ ") . $name . PHP_EOL; }
@@ -68,6 +68,20 @@ t('spiral: 500 distinct finite points', count($pts) === 500);
 $minD = PHP_FLOAT_MAX; $P = []; for ($i = 0; $i < 200; $i++) $P[] = Graph::spiral($i);
 for ($i = 1; $i < 200; $i++) $minD = min($minD, hypot($P[$i][0] - $P[$i-1][0], $P[$i][1] - $P[$i-1][1]));
 t('spiral keeps nodes apart (≥ 20px)', $minD > 20);
+
+echo "Today (CR-0005)\n";
+$mk = fn($sev, $ts, $type = 'followup', $done = '/x') => ['key' => "k$ts", 'severity' => $sev, 'ts' => $ts, 'type' => $type, 'done_url' => $done];
+$al = [$mk('soon', 5), $mk('today', 20), $mk('nudge', 40, 'cold', null), $mk('overdue', 30), $mk('overdue', 10), $mk('nudge', 41, 'birthday', null), $mk('today', 15)];
+$tb = Today::build($al, 2);
+t('order overdue → today → nudge', array_column($tb['items'], 'ts') === [10, 30, 15, 20, 40]);
+t('birthday nudges and "soon" are not listed; soon counted', $tb['soon'] === 1 && count($tb['items']) === 5);
+t('progress counts only actionable items', $tb['open'] === 4 && $tb['total'] === 6 && $tb['pct'] === 33 && $tb['overdue'] === 2);
+$many = []; for ($i = 0; $i < 12; $i++) $many[] = $mk('nudge', $i, 'cold', null);
+t('reconnect nudges capped', count(Today::build($many, 0, 5)['items']) === 5);
+t('empty list = 100% and no items', Today::build([], 0)['pct'] === 100 && Today::build([], 0)['items'] === []);
+$sg = Today::suggestions(['title' => 'Send deck', 'contact_id' => 4, 'first_name' => 'Asha', 'last_name' => 'Rao', 'days' => 9], ['id' => 7, 'first_name' => 'Ravi', 'last_name' => null, 'strength' => 5], ['id' => 2, 'title' => 'Faculty']);
+t('three suggestions with links', count($sg) === 3 && $sg[0]['url'] === '/people/4#commitments' && str_contains($sg[0]['text'], '9 days'));
+t('no data → no suggestions', Today::suggestions(null, null, null) === []);
 
 echo PHP_EOL . "$pass passed, $fail failed" . PHP_EOL;
 exit($fail ? 1 : 0);

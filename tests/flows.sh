@@ -80,6 +80,15 @@ curl -s -b $J -o /dev/null -w '%{http_code}' "$BASE/api/network/node/zzz" | grep
 ET=$(curl -s -b $J -D - -o /dev/null "$BASE/api/network" | grep -i '^etag' | tr -d '\r' | cut -d' ' -f2)
 curl -s -b $J -o /dev/null -w '%{http_code}' -H "If-None-Match: $ET" "$BASE/api/network" | grep -q 304 && ok "graph API ETag → 304" || bad "graph etag"
 before=$(q "select count(*) from graph_cache"); q "update contacts set strength=strength where id=$CID" >/dev/null
+# --- CR-0005 Today ---
+curl -s -b $J "$BASE/" | grep -q 'id="today"' && ok "dashboard shows Today panel" || bad "no Today panel"
+q "insert into commitments (contact_id,owner,title,due_date) values ($CID,'me','Today test $U',curdate())"
+TID=$(q "select id from commitments where title='Today test $U'")
+curl -s -b $J "$BASE/" | grep -q "Today test $U" && ok "commitment due today appears in Today" || bad "due-today missing"
+curl -s -b $J -X POST "$BASE/api/commitments/$TID/done" -H "X-CSRF-Token: $T" | grep -q '"ok"' && [ "$(q "select status from commitments where id=$TID")" = done ] && ok "tick marks commitment done" || bad "tick done"
+curl -s -b $J "$BASE/" | grep -q "Today test $U" && bad "done item still listed" || ok "done item leaves Today"
+q "update contacts set last_contacted_at=null where id=$CID"
+curl -s -b $J "$BASE/people?due=never&q=$(q "select first_name from contacts where id=$CID" | head -c 20)" | grep -q "/people/$CID" && ok "never-contacted filter finds person" || bad "never filter"
 # Throttle (run last; uses a throwaway attempt counter)
 q "delete from login_attempts"
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 "$BASE/login"; T2=$(curl -s -c /tmp/j2 -b /tmp/j2 "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//'); curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 -X POST "$BASE/login" --data-urlencode "_csrf=$T2" -d email=x@y.z -d password=wrong; done

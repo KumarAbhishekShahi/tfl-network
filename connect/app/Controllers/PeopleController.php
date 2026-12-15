@@ -10,7 +10,7 @@ final class PeopleController
     public function index(): void
     {
         $q = (string) input('q', ''); $tag = (string) input('tag', ''); $pillar = (int) input('pillar', 0);
-        $warmF = (string) input('warmth', ''); $sort = (string) input('sort', 'name'); $archived = input('archived') === '1';
+        $warmF = (string) input('warmth', ''); $sort = (string) input('sort', 'name'); $archived = input('archived') === '1'; $due = (string) input('due', ''); $page = max(1, (int) input('page', 1)); $per = 60;
         $where = ['c.archived = ?']; $params = [$archived ? 1 : 0];
         if ($q !== '') {
             $where[] = "(CONCAT_WS(' ', c.first_name, c.last_name, c.role, c.city, c.what_they_do, c.expertise, c.how_they_help, o.name) LIKE ?)";
@@ -18,6 +18,8 @@ final class PeopleController
         }
         if ($tag !== '') { $where[] = 'EXISTS (SELECT 1 FROM contact_tags ct JOIN tags t ON t.id = ct.tag_id WHERE ct.contact_id = c.id AND t.name = ?)'; $params[] = $tag; }
         if ($pillar) { $hubIds = \App\Services\Hubs::ids($pillar); $where[] = 'EXISTS (SELECT 1 FROM contact_pillars cp WHERE cp.contact_id = c.id AND cp.pillar_id IN (' . implode(',', array_map('intval', $hubIds)) . '))'; }
+        if ($due === 'never') $where[] = 'c.last_contacted_at IS NULL';
+        if ($due === 'overdue') $where[] = '(c.last_contacted_at IS NULL OR c.last_contacted_at < NOW() - INTERVAL c.cadence_days DAY)';
         $rows = DB::all('SELECT c.*, o.name org_name,
               (SELECT GROUP_CONCAT(cp.pillar_id) FROM contact_pillars cp WHERE cp.contact_id = c.id) pillar_ids,
               (SELECT GROUP_CONCAT(t.name ORDER BY t.name) FROM contact_tags ct JOIN tags t ON t.id = ct.tag_id WHERE ct.contact_id = c.id) tag_names,
@@ -28,8 +30,10 @@ final class PeopleController
         if ($sort === 'warmth') usort($rows, fn($a, $b) => $b['warmth'] <=> $a['warmth']);
         if ($sort === 'recent') usort($rows, fn($a, $b) => strcmp((string)$b['last_contacted_at'], (string)$a['last_contacted_at']));
         if ($sort === 'strength') usort($rows, fn($a, $b) => $b['strength'] <=> $a['strength']);
+        $count = count($rows); $pages = max(1, (int) ceil($count / $per)); $page = min($page, $pages);
+        $rows = array_slice($rows, ($page - 1) * $per, $per);
         $tags = DB::all('SELECT t.name, COUNT(*) n FROM tags t JOIN contact_tags ct ON ct.tag_id = t.id GROUP BY t.id ORDER BY n DESC, t.name LIMIT 30');
-        View::render('people/index', ['title' => 'People', 'people' => $rows, 'tags' => $tags, 'f' => compact('q', 'tag', 'pillar', 'warmF', 'sort', 'archived'), 'view_mode' => input('view', 'grid')]);
+        View::render('people/index', ['title' => 'People', 'people' => $rows, 'tags' => $tags, 'f' => compact('q', 'tag', 'pillar', 'warmF', 'sort', 'archived', 'due'), 'pager' => ['page' => $page, 'pages' => $pages, 'count' => $count, 'per' => $per], 'view_mode' => input('view', 'grid')]);
     }
 
     public function create(): void

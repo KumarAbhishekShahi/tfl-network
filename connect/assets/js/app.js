@@ -332,4 +332,20 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 
   icons();
+
+  /* ---------- Keyboard shortcuts: / search · n quick add · g then d/p/f/c/o/m/n to navigate ---------- */
+  (function () {
+    let g = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target; if (t.matches && t.matches('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      const go = { d: '/', p: '/people', f: '/followups', c: '/commitments', o: '/opportunities', m: '/match', n: '/network', k: '/calendar' };
+      if (g && Date.now() - g < 1200 && go[e.key]) { e.preventDefault(); g = 0; location.href = go[e.key]; return; }
+      g = 0;
+      if (e.key === '/') { e.preventDefault(); const b = document.querySelector('[data-cmdk]'); if (b) b.click(); }
+      else if (e.key === 'n') { const b = document.querySelector('.topbar [data-dropdown]'); if (b) { e.preventDefault(); b.click(); } }
+      else if (e.key === 'g') g = Date.now();
+    });
+  })();
 })();

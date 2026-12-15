@@ -1,6 +1,6 @@
-<?php use App\Services\Warmth; $qs = fn(array $o) => '/people?' . http_build_query(array_filter(array_merge(['q' => $f['q'], 'tag' => $f['tag'], 'pillar' => $f['pillar'] ?: null, 'warmth' => $f['warmF'], 'sort' => $f['sort'], 'view' => $view_mode], $o))); ?>
+<?php use App\Services\Warmth; $qs = fn(array $o) => '/people?' . http_build_query(array_filter(array_merge(['q' => $f['q'], 'tag' => $f['tag'], 'pillar' => $f['pillar'] ?: null, 'warmth' => $f['warmF'], 'sort' => $f['sort'], 'view' => $view_mode, 'due' => $f['due']], $o))); ?>
 <div class="page-head">
-  <div><h1>People</h1><p class="sub"><?= count($people) ?> <?= $f['archived'] ? 'archived' : '' ?> people in your network — who they are and how they can help.</p></div>
+  <div><h1>People</h1><p class="sub"><?= (int)$pager['count'] ?> <?= $f['archived'] ? 'archived' : '' ?> people in your network — who they are and how they can help.</p></div>
   <div class="actions">
     <div class="seg"><a href="<?= e($qs(['view' => 'grid'])) ?>" class="btn btn-sm <?= $view_mode === 'grid' ? 'btn-primary' : 'btn-ghost' ?>"><?= icon('layout-grid') ?></a><a href="<?= e($qs(['view' => 'table'])) ?>" class="btn btn-sm <?= $view_mode === 'table' ? 'btn-primary' : 'btn-ghost' ?>"><?= icon('table') ?></a></div>
     <a class="btn" href="/settings#import"><?= icon('upload') ?>Import</a>
@@ -14,6 +14,7 @@
   <select name="warmth" onchange="this.form.submit()"><option value="">Any warmth</option><?php foreach (['hot', 'warm', 'cooling', 'cold'] as $w): ?><option value="<?= $w ?>" <?= selected($w, $f['warmF']) ?>><?= ucfirst($w) ?></option><?php endforeach; ?></select>
   <select name="sort" onchange="this.form.submit()"><option value="name" <?= selected('name', $f['sort']) ?>>Sort: Name</option><option value="warmth" <?= selected('warmth', $f['sort']) ?>>Sort: Warmth</option><option value="strength" <?= selected('strength', $f['sort']) ?>>Sort: Closeness</option><option value="recent" <?= selected('recent', $f['sort']) ?>>Sort: Recently contacted</option></select>
   <?php if ($f['tag']): ?><input type="hidden" name="tag" value="<?= e($f['tag']) ?>"><a class="chip chip-tag" href="<?= e($qs(['tag' => null])) ?>"><?= e($f['tag']) ?> ✕</a><?php endif; ?>
+  <select name="due" onchange="this.form.submit()"><option value="">Any last touch</option><option value="overdue" <?= selected('overdue', $f['due']) ?>>Overdue to contact</option><option value="never" <?= selected('never', $f['due']) ?>>Never contacted</option></select>
   <button class="btn btn-sm"><?= icon('search') ?>Filter</button>
   <a class="btn btn-sm btn-ghost" href="/people?archived=<?= $f['archived'] ? '0' : '1' ?>"><?= icon('archive') ?><?= $f['archived'] ? 'Active' : 'Archived' ?></a>
 </form>
@@ -55,3 +56,8 @@
     <?php endforeach; ?>
   </div>
 <?php endif; ?>
+<?php if ($pager['pages'] > 1): ?><nav class="pager" aria-label="Pages">
+  <?php if ($pager['page'] > 1): ?><a class="btn btn-sm" href="<?= e($qs(['page' => $pager['page'] - 1])) ?>"><?= icon('chevron-left') ?>Previous</a><?php endif; ?>
+  <span class="small muted">Showing <?= ($pager['page'] - 1) * $pager['per'] + 1 ?>–<?= min($pager['count'], $pager['page'] * $pager['per']) ?> of <?= (int)$pager['count'] ?> · page <?= (int)$pager['page'] ?>/<?= (int)$pager['pages'] ?></span>
+  <?php if ($pager['page'] < $pager['pages']): ?><a class="btn btn-sm" href="<?= e($qs(['page' => $pager['page'] + 1])) ?>">Next<?= icon('chevron-right') ?></a><?php endif; ?>
+</nav><?php endif; ?>

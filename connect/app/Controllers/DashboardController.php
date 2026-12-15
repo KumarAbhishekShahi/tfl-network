@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{DB, View, Auth};
-use App\Services\{Warmth, Alerts};
+use App\Services\{Warmth, Alerts, Today};
 
 final class DashboardController
 {
@@ -54,10 +54,12 @@ final class DashboardController
         $stages = [];
         foreach (opp_stages() as $k => [$label, $color]) $stages[$label] = (int) DB::val('SELECT COUNT(*) FROM opportunities WHERE stage=?', [$k]);
 
+        $allAlerts = Alerts::all();
         View::render('dashboard/index', [
+            'today' => Today::build($allAlerts, Today::doneToday()), 'hints' => Today::hints(),
             'title' => 'Dashboard', 'user' => Auth::user(), 'kpi' => $kpi, 'warm' => $warm, 'cold' => array_slice($cold, 0, 6),
             'agenda' => $agenda, 'onMe' => $onMe, 'onThem' => $onThem, 'recent' => $recent, 'byPillar' => $byPillar,
-            'weeks' => $weeks, 'stages' => $stages, 'alerts' => array_slice(Alerts::all(), 0, 5),
+            'weeks' => $weeks, 'stages' => $stages, 'alerts' => $allAlerts,
         ]);
     }
 }

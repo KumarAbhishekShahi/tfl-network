@@ -21,7 +21,7 @@ final class Alerts
             $sev = $ts < time() ? 'overdue' : (date('Y-m-d', $ts) === date('Y-m-d') ? 'today' : 'soon');
             $kindLabel = ['meeting' => 'Meeting', 'call' => 'Call', 'followup' => 'Follow-up'][$f['kind']] ?? 'Follow-up';
             $alerts[] = [
-                'key' => 'fu:' . $f['id'], 'type' => 'followup', 'severity' => $sev, 'icon' => $f['kind'] === 'meeting' ? 'calendar-clock' : 'phone-forwarded',
+                'key' => 'fu:' . $f['id'], 'cid' => (int)$f['contact_id'], 'type' => 'followup', 'severity' => $sev, 'icon' => $f['kind'] === 'meeting' ? 'calendar-clock' : 'phone-forwarded',
                 'title' => $kindLabel . ' with ' . full_name($f) . ' — ' . $f['title'],
                 'when' => fmt_dt($f['scheduled_at']), 'when_rel' => time_ago($f['scheduled_at']), 'ts' => $ts,
                 'details' => array_filter(['Agenda' => $f['agenda'], 'Prep' => $f['prep_notes'], 'Where' => $f['location']]),
@@ -37,7 +37,7 @@ final class Alerts
             $ts = strtotime($m['due_date'] . ' 18:00');
             $sev = $m['due_date'] < date('Y-m-d') ? 'overdue' : ($m['due_date'] === date('Y-m-d') ? 'today' : 'soon');
             $alerts[] = [
-                'key' => 'cm:' . $m['id'], 'type' => 'commitment', 'severity' => $sev, 'icon' => $m['owner'] === 'me' ? 'hand' : 'hourglass',
+                'key' => 'cm:' . $m['id'], 'cid' => (int)$m['contact_id'], 'type' => 'commitment', 'severity' => $sev, 'icon' => $m['owner'] === 'me' ? 'hand' : 'hourglass',
                 'title' => ($m['owner'] === 'me' ? 'You owe ' . full_name($m) : full_name($m) . ' owes you') . ': ' . $m['title'],
                 'when' => 'Due ' . fmt_date($m['due_date']), 'when_rel' => due_label($m['due_date'])[0], 'ts' => $ts,
                 'details' => [], 'context' => $ctx((int)$m['contact_id']),
@@ -51,7 +51,7 @@ final class Alerts
                 WHERE o.stage NOT IN ('won','lost','parked') AND o.next_step_date IS NOT NULL AND o.next_step_date <= (CURDATE() + INTERVAL 1 DAY)") as $o) {
             $sev = $o['next_step_date'] < date('Y-m-d') ? 'overdue' : ($o['next_step_date'] === date('Y-m-d') ? 'today' : 'soon');
             $alerts[] = [
-                'key' => 'op:' . $o['id'] . ':' . $o['next_step_date'], 'type' => 'opportunity', 'severity' => $sev, 'icon' => 'target',
+                'key' => 'op:' . $o['id'] . ':' . $o['next_step_date'], 'cid' => (int)$o['source_contact_id'], 'type' => 'opportunity', 'severity' => $sev, 'icon' => 'target',
                 'title' => 'Next step on "' . $o['title'] . '"' . ($o['next_step'] ? ': ' . $o['next_step'] : ''),
                 'when' => 'Due ' . fmt_date($o['next_step_date']), 'when_rel' => due_label($o['next_step_date'])[0], 'ts' => strtotime($o['next_step_date'] . ' 10:00'),
                 'details' => array_filter(['Value' => (float)$o['value'] > 0 ? money($o['value']) : null, 'Stage' => opp_stages()[$o['stage']][0] ?? $o['stage']]),
@@ -65,7 +65,7 @@ final class Alerts
         foreach (DB::all("SELECT * FROM contacts WHERE archived = 0 AND strength >= 3 AND
                 (last_contacted_at IS NULL OR last_contacted_at < (NOW() - INTERVAL cadence_days DAY)) ORDER BY strength DESC, last_contacted_at LIMIT 8") as $c) {
             $alerts[] = [
-                'key' => 'cold:' . $c['id'] . ':' . date('Ym'), 'type' => 'cold', 'severity' => 'nudge', 'icon' => 'snowflake',
+                'key' => 'cold:' . $c['id'] . ':' . date('Ym'), 'cid' => (int)$c['id'], 'type' => 'cold', 'severity' => 'nudge', 'icon' => 'snowflake',
                 'title' => 'Reconnect with ' . full_name($c),
                 'when' => $c['last_contacted_at'] ? 'Last touch ' . time_ago($c['last_contacted_at']) : 'Never logged a conversation',
                 'when_rel' => 'every ' . $c['cadence_days'] . 'd', 'ts' => time() + 86400 * 2,
@@ -83,7 +83,7 @@ final class Alerts
             $days = (int)(new \DateTime('today'))->diff($bd)->days;
             if ($days > 3) continue;
             $alerts[] = [
-                'key' => 'bd:' . $c['id'] . ':' . $bd->format('Y'), 'type' => 'birthday', 'severity' => $days === 0 ? 'today' : 'soon', 'icon' => 'cake',
+                'key' => 'bd:' . $c['id'] . ':' . $bd->format('Y'), 'cid' => (int)$c['id'], 'type' => 'birthday', 'severity' => $days === 0 ? 'today' : 'soon', 'icon' => 'cake',
                 'title' => full_name($c) . "'s birthday" . ($days === 0 ? ' is today 🎉' : ' in ' . $days . ' day' . ($days > 1 ? 's' : '')),
                 'when' => $bd->format('D, d M'), 'when_rel' => $days === 0 ? 'Today' : 'In ' . $days . 'd', 'ts' => $bd->getTimestamp(),
                 'details' => [], 'context' => [], 'person' => full_name($c), 'avatar' => avatar($c, 'sm'),

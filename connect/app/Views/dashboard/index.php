@@ -5,6 +5,7 @@ $greet = $h < 12 ? 'Good morning' : ($h < 17 ? 'Good afternoon' : 'Good evening'
 $first = explode(' ', $user['name'] ?? '')[0];
 $overdue = count(array_filter($alerts, fn($a) => $a['severity'] === 'overdue'));
 $todayN = count(array_filter($agenda, fn($f) => date('Y-m-d', strtotime($f['scheduled_at'])) === date('Y-m-d')));
+$bar = $today['pct'];
 $totalWarm = max(1, array_sum($warm));
 $warmPct = (int) round(100 * ($warm['Hot'] + $warm['Warm']) / $totalWarm);
 ?>
@@ -31,6 +32,30 @@ $warmPct = (int) round(100 * ($warm['Hot'] + $warm['Warm']) / $totalWarm);
       <div><b><?= money($kpi['won']) ?></b><span>Won so far</span></div>
     </div>
   </div>
+</section>
+
+<section class="card today reveal mt" id="today" data-total="<?= (int)$today['total'] ?>" data-done="<?= (int)$today['done'] ?>">
+  <div class="card-head"><span class="ico-bubble amber"><?= icon('list-checks') ?></span><h2>Today</h2>
+    <span class="small muted" id="today-sum"><?= (int)$today['done'] ?> of <?= (int)$today['total'] ?> done<?= $today['soon'] ? ' · ' . (int)$today['soon'] . ' coming up in 3 days' : '' ?></span><span class="spacer"></span>
+    <button class="btn btn-sm" data-modal="m-log"><?= icon('message-square-plus') ?>Log</button><button class="btn btn-sm" data-alerts><?= icon('bell-ring') ?>All reminders</button></div>
+  <div class="bar today-bar"><i id="today-bar" style="width:<?= (int)$bar ?>%"></i></div>
+  <div id="today-list">
+  <?php foreach ($today['items'] as $a): $sevMap = ['overdue' => ['Overdue', 'danger'], 'today' => ['Today', 'warn'], 'nudge' => ['Reconnect', 'muted']]; [$sl, $sc] = $sevMap[$a['severity']] ?? ['', 'muted']; ?>
+    <div class="today-row" data-key="<?= e($a['key']) ?>" data-open="<?= $a['severity'] === 'nudge' ? 0 : 1 ?>">
+      <button class="tick" data-act="<?= $a['done_url'] ? 'done' : 'dismiss' ?>" <?= $a['done_url'] ? 'data-url="' . e($a['done_url']) . '"' : '' ?> title="<?= $a['done_url'] ? 'Mark done' : 'Got it' ?>" aria-label="Mark done"><?= icon('check') ?></button>
+      <?= $a['avatar'] ?: '<span class="ico-bubble">' . icon($a['icon']) . '</span>' ?>
+      <a class="today-main" href="<?= e($a['link']) ?>"><b><?= e($a['title']) ?></b><span class="small muted"><?= e($a['when']) ?><?= $a['when_rel'] ? ' · ' . e($a['when_rel']) : '' ?></span></a>
+      <span class="badge badge-<?= $sc ?>"><?= e($sl) ?></span>
+      <span class="today-actions">
+        <?php if (!empty($a['cid'])): ?><a class="btn btn-xs btn-ghost" href="/people/<?= (int)$a['cid'] ?>?email=1" title="Email"><?= icon('mail') ?></a><?php endif; ?>
+        <button class="btn btn-xs btn-ghost" data-act="snooze" data-days="1" title="Snooze until tomorrow"><?= icon('alarm-clock') ?></button>
+        <button class="btn btn-xs btn-ghost" data-act="snooze" data-days="7" title="Snooze a week"><?= icon('calendar-plus') ?></button>
+      </span>
+    </div>
+  <?php endforeach; ?>
+  </div>
+  <div id="today-empty" style="<?= $today['items'] ? 'display:none' : '' ?>"><?= empty_state('inbox', 'All clear 🎉', $hints ? 'Nothing is due. A good use of the next ten minutes:' : 'Nothing is due today. Add a conversation or schedule your next follow-up.', '') ?></div>
+  <?php if ($hints): ?><div class="today-hints"><?php foreach ($hints as $h): ?><a class="hint" href="<?= e($h['url']) ?>"><?= icon($h['icon']) ?><span><?= e($h['text']) ?></span></a><?php endforeach; ?></div><?php endif; ?>
 </section>
 
 <div class="grid g-4 mt">
@@ -69,7 +94,7 @@ $warmPct = (int) round(100 * ($warm['Hot'] + $warm['Warm']) / $totalWarm);
   <div class="card reveal">
     <div class="card-head"><span class="ico-bubble red"><?= icon('siren') ?></span><h2>Needs attention</h2><span class="spacer"></span><button class="link-more btn-ghost" style="border:0;background:none;cursor:pointer;color:var(--blue)" data-alerts>All <?= icon('arrow-right') ?></button></div>
     <?php if (!$alerts): ?><?= empty_state('inbox', 'All caught up', 'No overdue items. Your network is in good shape.') ?>
-    <?php else: foreach ($alerts as $a): [$sl, $sc] = ['overdue' => ['Overdue', 'danger'], 'today' => ['Today', 'warn'], 'soon' => ['Soon', 'info'], 'nudge' => ['Nudge', 'muted']][$a['severity']]; ?>
+    <?php else: foreach (array_slice($alerts, 0, 5) as $a): [$sl, $sc] = ['overdue' => ['Overdue', 'danger'], 'today' => ['Today', 'warn'], 'soon' => ['Soon', 'info'], 'nudge' => ['Nudge', 'muted']][$a['severity']]; ?>
       <a class="list-item" href="<?= e($a['link']) ?>" style="text-decoration:none;color:inherit">
         <?= $a['avatar'] ?: '<span class="ico-bubble">' . icon($a['icon']) . '</span>' ?>
         <div class="grow"><div class="title small"><?= e($a['title']) ?></div><div class="sub"><span class="badge badge-<?= $sc ?>"><?= $sl ?></span> <?= e($a['when']) ?></div></div>
@@ -147,3 +172,22 @@ $warmPct = (int) round(100 * ($warm['Hot'] + $warm['Warm']) / $totalWarm);
 })();
 </script>
 <?php end_script(); ?>
+<?php start_script(); ?><script>
+(function () {
+  const root = document.getElementById('today'); if (!root) return;
+  const sum = document.getElementById('today-sum'), bar = document.getElementById('today-bar'), list = document.getElementById('today-list'), empty = document.getElementById('today-empty');
+  let done = +root.dataset.done, total = +root.dataset.total;
+  const refresh = () => { sum.textContent = done + ' of ' + total + ' done'; bar.style.width = (total ? Math.round(100 * done / total) : 100) + '%'; if (!list.querySelector('.today-row')) empty.style.display = ''; };
+  root.addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const row = b.closest('.today-row'); const key = row.dataset.key; b.disabled = true;
+    try {
+      if (b.dataset.act === 'done') await TFL.post(b.dataset.url); else await TFL.post('/api/alerts/action', { key, action: b.dataset.act, days: b.dataset.days || 1 });
+      if (row.dataset.open === '1') { if (b.dataset.act === 'done') done++; else total--; }
+      row.classList.add('gone'); setTimeout(() => { row.remove(); refresh(); }, 220);
+      TFL.toast('<div class="t-title">' + (b.dataset.act === 'done' ? 'Done ✓' : b.dataset.act === 'snooze' ? 'Snoozed' : 'Got it') + '</div>', 'success', 1800);
+      if (window.TFL.refreshAlerts) TFL.refreshAlerts();
+    } catch (err) { b.disabled = false; TFL.toast(String(err.message || err), 'error'); }
+  });
+})();
+</script><?php end_script(); ?>

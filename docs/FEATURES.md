@@ -44,6 +44,8 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 | NET-01 | Interactive network map (vis-network, no physics), hub filter, find anyone, side panel, expand connections (CR-0003) | `/network`, `/api/network*` | smoke, flows | ✅ |
 | NET-02 | Materialised graph store: `graph_edges` + cached server-side layout, auto-rebuilt on data change, ETag (CR-0003, ADR-004) | `Services/Graph` | unit ×5, flows ×7 | ✅ |
 | NET-03 | Reusable renderer (`graph.js`) — hub page "Who powers…" mini-map (CR-0003) | `assets/js/graph.js` | smoke | ✅ |
+| DSH-02 | "Today" panel: overdue → due today → reconnect nudges, tick/snooze/email inline, progress bar, next-best-action hints (CR-0005) | `Services/Today`, `/` | unit ×7, flows ×4 | ✅ |
+| UX-04 | Keyboard shortcuts (`/` search, `n` quick add, `g d/p/f/c/o/m/n/k`), People "overdue / never contacted" filters and pagination (60/page) (CR-0005) | `app.js`, `/people?due=` | smoke, flows | ✅ |
 | CAL-01 | Month calendar (meetings, commitments, deal steps, birthdays) | `/calendar` | smoke | ✅ |
 | SRC-01 | Global search page + Ctrl/⌘-K command palette | `/search`, `/api/search` | smoke | ✅ |
 | **DAT-01** | CSV import (LinkedIn/Google/generic) with dedupe + tag | `Services/ImportExport` | unit ×6, flows | ✅ |
