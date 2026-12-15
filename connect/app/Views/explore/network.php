@@ -3,7 +3,7 @@
   <div class="actions">
     <select id="g-pillar" style="width:auto"><option value="">All hubs</option><?php foreach (pillars() as $p): ?><option value="<?= $p['id'] ?>"><?= e($p['label']) ?></option><?php endforeach; ?></select>
     <input id="g-find" type="search" placeholder="Find a person…" style="width:200px">
-    <label class="chip chip-tag" style="cursor:pointer"><input type="checkbox" id="g-all" style="width:auto;margin-right:6px">Show everyone</label>
+    <label class="check-row btn" style="height:auto"><input type="checkbox" id="g-all">Show everyone</label>
     <button class="btn" id="g-fit"><?= icon('maximize') ?>Fit</button>
     <button class="btn" id="g-rebuild" title="Rebuild the cached graph"><?= icon('refresh-cw') ?>Refresh</button>
   </div></div>

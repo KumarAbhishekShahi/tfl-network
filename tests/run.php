@@ -67,7 +67,7 @@ $pts = []; for ($i = 0; $i < 500; $i++) { [$x, $y] = Graph::spiral($i); $pts[rou
 t('spiral: 500 distinct finite points', count($pts) === 500);
 $minD = PHP_FLOAT_MAX; $P = []; for ($i = 0; $i < 200; $i++) $P[] = Graph::spiral($i);
 for ($i = 1; $i < 200; $i++) $minD = min($minD, hypot($P[$i][0] - $P[$i-1][0], $P[$i][1] - $P[$i-1][1]));
-t('spiral keeps nodes apart (≥ 20px)', $minD > 20);
+t('spiral keeps nodes apart (≥ 20px) and clear of the hub label (≥ 100px)', $minD > 20 && hypot(...Graph::spiral(0)) >= 100);
 
 echo "Today (CR-0005)\n";
 $mk = fn($sev, $ts, $type = 'followup', $done = '/x') => ['key' => "k$ts", 'severity' => $sev, 'ts' => $ts, 'type' => $type, 'done_url' => $done];
@@ -108,6 +108,14 @@ $enc = Secret::encrypt('s3cret!'); $tamper = substr($enc, 0, -3) . 'AAA';
 t('secret round-trips and is not plaintext', Secret::decrypt($enc) === 's3cret!' && !str_contains($enc, 's3cret') && Secret::encrypt('s3cret!') !== $enc);
 t('tampered secret decrypts to empty', Secret::decrypt($tamper) === '' && Secret::decrypt('') === '' && Secret::decrypt('plain') === '');
 @unlink(Secret::keyFile());
+
+echo "View hygiene\n";
+$bad = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../connect/app/Views')) as $f) {
+    if (substr((string)$f, -4) !== '.php') continue;
+    if (preg_match('/<label[^>]*class="(?:[^"]*\s)?check(?:\s[^"]*)?"/', (string) file_get_contents((string)$f))) $bad[] = basename((string)$f);
+}
+t('no <label class="check"> (.check styles the checkbox input itself; use .check-row on labels)', !$bad);
 
 echo PHP_EOL . "$pass passed, $fail failed" . PHP_EOL;
 exit($fail ? 1 : 0);

@@ -10,10 +10,10 @@
     <label>Security<select name="security"><option value="tls" <?= selected('tls', $m['security']) ?>>STARTTLS (587)</option><option value="ssl" <?= selected('ssl', $m['security']) ?>>SSL/TLS (465)</option><option value="none" <?= selected('none', $m['security']) ?>>None (local test servers only)</option></select></label>
     <label>SMTP username<input name="user" value="<?= e($m['user']) ?>" autocomplete="off"></label>
     <label>SMTP password <span class="hint"><?= $hasPass ? 'saved (encrypted) — leave blank to keep' : 'not set' ?></span><input type="password" name="pass" autocomplete="new-password"></label>
-    <label class="check"><input type="checkbox" name="digest_on" <?= checked($m['digest_on']) ?>> Email me a daily "Today" digest</label>
+    <label class="check-row"><input type="checkbox" name="digest_on" <?= checked($m['digest_on']) ?>> Email me a daily "Today" digest</label>
     <label>Digest time (hour, 0–23)<input type="number" name="digest_hour" min="0" max="23" value="<?= (int)$m['digest_hour'] ?>"></label>
     <label>Max emails to people per day<input type="number" name="daily_cap" min="1" max="500" value="<?= (int)$m['daily_cap'] ?>"></label>
-    <?php if ($hasPass): ?><label class="check"><input type="checkbox" name="clear_pass"> Remove the saved password</label><?php endif; ?>
+    <?php if ($hasPass): ?><label class="check-row"><input type="checkbox" name="clear_pass"> Remove the saved password</label><?php endif; ?>
     <div class="btn-group span-2"><button class="btn btn-primary"><?= icon('save') ?>Save email settings</button></div>
   </form>
   <div class="btn-group mt-s">

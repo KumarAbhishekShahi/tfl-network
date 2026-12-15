@@ -14,6 +14,9 @@ use App\Core\DB;
  */
 final class Graph
 {
+    /** Bump when layout/payload code changes so cached graphs rebuild on deploy. */
+    public const LAYOUT_VERSION = 2;
+
     private static ?array $mem = null;
 
     /** Cheap fingerprint of everything that influences the graph. */
@@ -22,7 +25,7 @@ final class Graph
         $a = DB::one('SELECT COUNT(*) n, COALESCE(MAX(updated_at),0) u, COALESCE(SUM(archived),0) a, COALESCE(MAX(last_contacted_at),0) l, COALESCE(SUM(strength),0) s, COUNT(referred_by_id) r FROM contacts');
         $b = DB::one('SELECT COUNT(*) n, COALESCE(SUM(contact_id*pillar_id),0) x FROM contact_pillars');
         $c = DB::one('SELECT COUNT(*) n, COALESCE(SUM(archived),0) a, COALESCE(SUM(COALESCE(parent_id,0)),0) p, COALESCE(MAX(sort_order),0) o, MD5(GROUP_CONCAT(name,color ORDER BY id)) h FROM pillars');
-        return md5(json_encode([$a, $b, $c, date('Y-m-d')]));
+        return md5(json_encode([self::LAYOUT_VERSION, $a, $b, $c, date('Y-m-d')]));
     }
 
     /** Full cached payload: ['sig','nodes'=>[key=>node],'edges'=>[[from,to,kind,w]],'order'=>[people keys by importance]] */
@@ -116,10 +119,10 @@ final class Graph
         return (int)$best;
     }
 
-    /** Sunflower spiral offset for the i-th member of a cluster. */
+    /** Sunflower spiral offset for the i-th member of a cluster (starts clear of the hub label). */
     public static function spiral(int $i): array
     {
-        $r = 34 * sqrt($i + 1.5); $a = $i * 2.399963229728653; // golden angle
+        $r = 115 + 34 * sqrt($i); $a = $i * 2.399963229728653; // golden angle
         return [$r * cos($a), $r * sin($a)];
     }
 
@@ -134,7 +137,7 @@ final class Graph
         $slots = [];
         foreach ($hubIds as $id) $slots[$id] = $sizes[$id] ?? 0;
         if (!empty($sizes[0])) $slots[0] = $sizes[0];
-        $rad = fn(int $n) => 34 * sqrt($n + 1.5) + 70;
+        $rad = fn(int $n) => 115 + 34 * sqrt($n) + 60;
         $total = 0.0; foreach ($slots as $n) $total += 2 * $rad($n);
         $R = max(340.0, $total / (2 * M_PI));
         $centres = []; $acc = 0.0;
