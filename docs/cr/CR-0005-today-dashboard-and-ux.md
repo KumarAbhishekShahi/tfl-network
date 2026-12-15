@@ -46,5 +46,8 @@ Dropped from scope: sidebar count badge on Dashboard (duplicated existing badges
 | 1–4 | smoke: `/` contains Today markers; flows: done/snooze via API | smoke, flows |
 | people filters | smoke `/people?due=overdue`, `?due=never` | smoke |
 
+## Addendum (2026-12-16): mobile layout
+On phones the single-row Today item left the title only a sliver of width. At ≤640px each row is now a CSS grid: tick + avatar + full-width, wrapping title/date on the first line; status badge and Email/Snooze buttons (36px touch targets) on the second. No markup, route or behaviour change. Verified by: CSS-only change, desktop rules untouched; visual check on a 390px viewport.
+
 ## Sign-off
 - [x] Tests green · [x] Security review (self) · [x] docs/.10x updated

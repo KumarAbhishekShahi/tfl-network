@@ -6,3 +6,4 @@
 - CR-0003 done: network map instant (materialised graph + server layout, ADR-004); CR-0004 done: add/edit/archive hubs, Consulting hub with Strategy Consulting + AI Adoption on thefinalleap.top
 - CR-0005 done: Today panel on dashboard, People filters + pagination, keyboard shortcuts
 - CR-0006 done: automatic email (digest, reminders, compose/schedule, outbox); owner action: Settings → Email → SMTP + cPanel cron (see README)
+- 2026-12-16: mobile layout for Today panel (CR-0005 addendum); dev image can be reached by LAN IP over HTTP (docker/dev-lan.conf)

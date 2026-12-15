@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fix: mobile (≤640px) — Today panel rows now stack as two-line cards (tick + avatar + full-width wrapping title on top, badge + larger action buttons underneath) instead of squeezing the text into a narrow column. CSS only; desktop layout unchanged. See CR-0005 addendum.
+- Dev: Docker dev image sets `X-Forwarded-Proto` (`docker/dev-lan.conf`) so the app can be opened by LAN IP over plain HTTP from a phone; production `.htaccess` unchanged.
 - Fix: Edit person form — the new "do not email" checkbox used the `.check` class meant for the input itself, which collapsed the label and pushed Phone/WhatsApp/LinkedIn out of place (same on Settings → Email). Now `.check-row`; regression test added.
 - Fix: mobile — person profile overflowed sideways by 559px (grid columns now `minmax(0,1fr)`), Today header wraps; network map people no longer sit on hub labels; cached graph rebuilds when layout code changes (`Graph::LAYOUT_VERSION`).
 - QA: full browser pass (Chrome DevTools protocol) over 31 pages at 1440px and 390px, dark mode, every quick-add dialog, Today tick/snooze, email compose, hub creation, network find/expand — no JS or PHP errors.

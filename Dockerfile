@@ -23,3 +23,5 @@ CMD ["apache2-foreground"]
 FROM base AS dev
 RUN pecl install xdebug && docker-php-ext-enable xdebug
 COPY docker/xdebug.ini /usr/local/etc/php/conf.d/zz-xdebug.ini
+COPY docker/dev-lan.conf /etc/apache2/conf-available/dev-lan.conf
+RUN a2enconf dev-lan
