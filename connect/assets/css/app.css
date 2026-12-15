@@ -444,6 +444,7 @@ mark { background: var(--amber-100); color: inherit; padding: 0 3px; border-radi
 .graph-legend { position: absolute; left: 16px; bottom: 16px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; font-size: .78rem; display: grid; gap: 5px; }
 .graph-legend i { display: inline-block; width: 22px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
 .graph-panel { position: absolute; right: 16px; top: 16px; width: 290px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 16px; display: none; }
+.mini-graph { position: relative; height: 320px; border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
 .graph-panel.show { display: block; animation: pop .2s; }
 
 /* ---------- Mermaid ---------- */

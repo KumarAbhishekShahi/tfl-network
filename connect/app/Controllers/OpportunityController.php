@@ -10,7 +10,7 @@ final class OpportunityController
     public function index(): void
     {
         $pillar = (int) input('pillar', 0);
-        $where = $pillar ? 'WHERE o.pillar_id = ' . $pillar : '';
+        $where = $pillar ? 'WHERE o.pillar_id IN (' . implode(',', array_map('intval', \App\Services\Hubs::ids($pillar))) . ')' : '';
         $rows = DB::all("SELECT o.*, c.first_name, c.last_name, c.photo, g.name org_name FROM opportunities o
             LEFT JOIN contacts c ON c.id = o.source_contact_id LEFT JOIN organisations g ON g.id = o.org_id $where ORDER BY o.updated_at DESC");
         $cols = [];

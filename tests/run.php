@@ -2,7 +2,7 @@
 // Unit tests for pure logic. Run: php tests/run.php
 declare(strict_types=1);
 require __DIR__ . '/../connect/app/bootstrap.php';
-use App\Services\{Warmth, Matcher, ImportExport};
+use App\Services\{Warmth, Matcher, ImportExport, Graph, Hubs};
 
 $pass = 0; $fail = 0;
 function t(string $name, bool $ok): void { global $pass, $fail; $ok ? $pass++ : $fail++; echo ($ok ? "  ✓ " : "  ✗ ") . $name . PHP_EOL; }
@@ -39,6 +39,35 @@ t('money lakh/crore', money(1800000) === '₹18 L' && money(25000000) === '₹2.
 t('initials', initials('Kumar Abhishek Shahi') === 'KA' && initials('x') === 'X');
 t('escape', e('<b>"x"</b>') === '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 t('due label overdue', due_label(date('Y-m-d', strtotime('-2 days')))[1] === 'danger');
+
+echo "Hubs (CR-0004)\n";
+$rows = [['id'=>1,'slug'=>'academy','name'=>'Academy','parent_id'=>null],['id'=>7,'slug'=>'consulting','name'=>'Consulting','parent_id'=>null],
+         ['id'=>5,'slug'=>'aiadoption','name'=>'AI Adoption','parent_id'=>7],['id'=>6,'slug'=>'strategy','name'=>'Strategy Consulting','parent_id'=>7]];
+$flat = Hubs::flat($rows);
+t('tree order: parent then children', array_column($flat, 'id') === [1, 7, 5, 6]);
+t('child label shows path', $flat[2]['label'] === 'Consulting › AI Adoption' && $flat[2]['depth'] === 1);
+t('descendants include self + children', Hubs::descendantIds($rows, 7) === [7, 5, 6] && Hubs::descendantIds($rows, 1) === [1]);
+t('slugify', Hubs::slugify('  AI & Data / Labs! ') === 'ai-data-labs');
+$ok = ['name'=>'Labs','color'=>'#112233','icon'=>'rocket','subdomain'=>'https://labs.thefinalleap.top/','parent_id'=>'7'];
+$v = Hubs::validate($ok, null, $rows);
+t('validate normalises site + slug', $v['subdomain'] === 'labs.thefinalleap.top' && $v['slug'] === 'labs' && $v['parent_id'] === 7);
+$bad = fn(array $over, ?array $ex = null) => (function () use ($ok, $over, $rows, $ex) { try { Hubs::validate($over + $ok, $ex, $rows); return false; } catch (InvalidArgumentException $e) { return true; } })();
+t('rejects bad colour / icon / site / empty name', $bad(['color'=>'red']) && $bad(['icon'=>'<script>']) && $bad(['subdomain'=>'bad host!']) && $bad(['name'=>' ']));
+t('rejects duplicate slug', $bad(['name'=>'Academy', 'parent_id'=>null]));
+t('rejects unknown parent and nesting under a sub-hub', $bad(['parent_id'=>'99']) && $bad(['parent_id'=>'5']));
+t('rejects moving a hub under its own child', $bad(['parent_id'=>'5'], $rows[1]));
+t('allows editing a hub without changing its slug', Hubs::validate(['name'=>'Consulting & Advisory', 'parent_id'=>null] + $ok, $rows[1], $rows)['slug'] === 'consulting');
+
+echo "Graph (CR-0003)\n";
+$lay = Graph::layout([1 => 3, 2 => 400, 0 => 5], [1, 2, 3]);
+t('layout places every hub (empty ones too) + unassigned', count($lay['centres']) === 4 && isset($lay['centres'][3], $lay['centres'][0]));
+t('ring grows with cluster size', $lay['radius'] > Graph::layout([1 => 3, 2 => 3], [1, 2])['radius']);
+t('layout deterministic', Graph::layout([1 => 3, 2 => 400, 0 => 5], [1, 2, 3]) === $lay);
+$pts = []; for ($i = 0; $i < 500; $i++) { [$x, $y] = Graph::spiral($i); $pts[round($x) . ',' . round($y)] = 1; }
+t('spiral: 500 distinct finite points', count($pts) === 500);
+$minD = PHP_FLOAT_MAX; $P = []; for ($i = 0; $i < 200; $i++) $P[] = Graph::spiral($i);
+for ($i = 1; $i < 200; $i++) $minD = min($minD, hypot($P[$i][0] - $P[$i-1][0], $P[$i][1] - $P[$i-1][1]));
+t('spiral keeps nodes apart (≥ 20px)', $minD > 20);
 
 echo PHP_EOL . "$pass passed, $fail failed" . PHP_EOL;
 exit($fail ? 1 : 0);

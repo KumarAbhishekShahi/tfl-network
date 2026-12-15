@@ -45,8 +45,10 @@ final class Matcher
                 (SELECT GROUP_CONCAT(cp.pillar_id) FROM contact_pillars cp WHERE cp.contact_id = c.id) pillar_ids
             FROM contacts c LEFT JOIN organisations o ON o.id = c.org_id WHERE c.archived = 0");
         $out = [];
+        $hubIds = $pillarId ? Hubs::ids($pillarId) : [];
         foreach ($rows as $c) {
             $pids = array_map('intval', array_filter(explode(',', (string)$c['pillar_ids'])));
+            if ($pillarId && array_intersect($hubIds, $pids)) $pids[] = $pillarId; // sub-hub membership counts for the parent hub
             $raw = self::scoreProfile($tokens, [
                 'expertise' => $c['expertise'], 'how_they_help' => $c['how_they_help'], 'what_they_do' => $c['what_they_do'],
                 'tags' => $c['tag_names'], 'role' => $c['role'], 'org' => $c['org_name'], 'city' => $c['city'], 'notes' => $c['notes'],

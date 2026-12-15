@@ -20,12 +20,15 @@ CREATE TABLE IF NOT EXISTS pillars (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   slug VARCHAR(40) NOT NULL UNIQUE,
   name VARCHAR(80) NOT NULL,
-  subdomain VARCHAR(190) NOT NULL,
+  subdomain VARCHAR(190) NOT NULL DEFAULT '',
   color VARCHAR(9) NOT NULL DEFAULT '#1F51C6',
   icon VARCHAR(40) NOT NULL DEFAULT 'sparkles',
   tagline VARCHAR(255) NULL,
   goal TEXT NULL,
-  sort_order INT NOT NULL DEFAULT 0
+  sort_order INT NOT NULL DEFAULT 0,
+  parent_id INT UNSIGNED NULL,
+  archived TINYINT(1) NOT NULL DEFAULT 0,
+  INDEX idx_pillar_parent (parent_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS organisations (
@@ -247,4 +250,20 @@ CREATE TABLE IF NOT EXISTS alert_state (
 CREATE TABLE IF NOT EXISTS settings (
   k VARCHAR(60) NOT NULL PRIMARY KEY,
   v TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- CR-0003: materialised relationship graph (rebuilt automatically when its signature changes)
+CREATE TABLE IF NOT EXISTS graph_edges (
+  from_key VARCHAR(16) NOT NULL,
+  to_key VARCHAR(16) NOT NULL,
+  kind VARCHAR(10) NOT NULL,
+  weight TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  PRIMARY KEY (from_key, to_key, kind),
+  INDEX idx_ge_to (to_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS graph_cache (
+  k VARCHAR(40) NOT NULL PRIMARY KEY,
+  sig CHAR(32) NOT NULL,
+  payload MEDIUMTEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -73,8 +73,11 @@ $r->post('/projects/{id}/members/{cid}/delete', [Pr::class, 'removeMember']);
 $r->post('/projects/{id}/delete', [Pr::class, 'destroy']);
 
 $r->get('/pillars', [Pi::class, 'index']);
+$r->post('/pillars', [Pi::class, 'store']);
 $r->get('/pillars/{slug}', [Pi::class, 'show']);
 $r->post('/pillars/{slug}', [Pi::class, 'update']);
+$r->post('/pillars/{slug}/archive', [Pi::class, 'archive']);
+$r->post('/pillars/{slug}/delete', [Pi::class, 'destroy']);
 
 $r->get('/asks', [Ak::class, 'index']);
 $r->post('/asks', [Ak::class, 'store']);
@@ -100,6 +103,9 @@ $r->get('/api/alerts', [X::class, 'alerts']);
 $r->post('/api/alerts/action', [X::class, 'alertAction']);
 $r->get('/api/search', [X::class, 'searchApi']);
 $r->get('/api/network', [X::class, 'networkData']);
+$r->get('/api/network/find', [X::class, 'networkFind']);
+$r->get('/api/network/node/{id}', [X::class, 'networkNode']);
+$r->post('/api/network/rebuild', [X::class, 'networkRebuild']);
 $r->post('/api/opportunities/{id}/stage', [Op::class, 'stage']);
 $r->post('/api/followups/{id}/done', [F::class, 'done']);
 $r->post('/api/commitments/{id}/done', [C::class, 'toggle']);

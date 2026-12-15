@@ -17,7 +17,7 @@ final class PeopleController
             $params[] = '%' . $q . '%';
         }
         if ($tag !== '') { $where[] = 'EXISTS (SELECT 1 FROM contact_tags ct JOIN tags t ON t.id = ct.tag_id WHERE ct.contact_id = c.id AND t.name = ?)'; $params[] = $tag; }
-        if ($pillar) { $where[] = 'EXISTS (SELECT 1 FROM contact_pillars cp WHERE cp.contact_id = c.id AND cp.pillar_id = ?)'; $params[] = $pillar; }
+        if ($pillar) { $hubIds = \App\Services\Hubs::ids($pillar); $where[] = 'EXISTS (SELECT 1 FROM contact_pillars cp WHERE cp.contact_id = c.id AND cp.pillar_id IN (' . implode(',', array_map('intval', $hubIds)) . '))'; }
         $rows = DB::all('SELECT c.*, o.name org_name,
               (SELECT GROUP_CONCAT(cp.pillar_id) FROM contact_pillars cp WHERE cp.contact_id = c.id) pillar_ids,
               (SELECT GROUP_CONCAT(t.name ORDER BY t.name) FROM contact_tags ct JOIN tags t ON t.id = ct.tag_id WHERE ct.contact_id = c.id) tag_names,

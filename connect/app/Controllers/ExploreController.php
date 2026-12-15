@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{DB, View};
-use App\Services\{Matcher, Warmth, Alerts};
+use App\Services\{Matcher, Warmth, Alerts, Graph, Hubs};
 
 /** Match, network graph, calendar, search, guide, JSON APIs. */
 final class ExploreController
@@ -16,33 +16,34 @@ final class ExploreController
 
     public function network(): void { View::render('explore/network', ['title' => 'Network map']); }
 
+    /** Pre-laid-out subset of the materialised graph (CR-0003). ?pillar=ID&limit=150 | all=1 */
     public function networkData(): void
     {
-        $nodes = []; $edges = [];
-        $pillarFilter = (int) input('pillar', 0);
-        foreach (pillars() as $p) {
-            if ($pillarFilter && (int)$p['id'] !== $pillarFilter) continue;
-            $nodes[] = ['id' => 'p' . $p['id'], 'label' => $p['name'], 'group' => 'pillar', 'color' => $p['color'], 'url' => '/pillars/' . $p['slug']];
-        }
-        $nodes[] = ['id' => 'me', 'label' => 'You', 'group' => 'me', 'url' => '/'];
-        $contacts = DB::all('SELECT c.*, o.name org_name FROM contacts c LEFT JOIN organisations o ON o.id = c.org_id WHERE c.archived = 0');
-        $links = DB::all('SELECT * FROM contact_pillars');
-        $keep = [];
-        foreach ($links as $l) if (!$pillarFilter || (int)$l['pillar_id'] === $pillarFilter) $keep[(int)$l['contact_id']][] = (int)$l['pillar_id'];
-        foreach ($contacts as $c) {
-            $cid = (int)$c['id'];
-            if ($pillarFilter && !isset($keep[$cid])) continue;
-            $w = Warmth::score($c);
-            $nodes[] = ['id' => 'c' . $cid, 'label' => full_name($c), 'group' => 'person', 'image' => avatar_url_data($c), 'size' => 14 + (int)$c['strength'] * 3,
-                'title' => full_name($c) . ($c['role'] ? ' — ' . $c['role'] : '') . ($c['org_name'] ? ' @ ' . $c['org_name'] : '') . "\nWarmth: $w/100", 'url' => '/people/' . $cid, 'warmth' => $w];
-            if (!$c['referred_by_id']) $edges[] = ['from' => 'me', 'to' => 'c' . $cid, 'kind' => 'direct', 'width' => max(1, (int)$c['strength'] - 1)];
-            foreach ($keep[$cid] ?? [] as $pid) $edges[] = ['from' => 'c' . $cid, 'to' => 'p' . $pid, 'kind' => 'helps'];
-            if ($c['referred_by_id']) $edges[] = ['from' => 'c' . $c['referred_by_id'], 'to' => 'c' . $cid, 'kind' => 'referral'];
-        }
-        $ids = array_flip(array_column($nodes, 'id'));
-        $edges = array_values(array_filter($edges, fn($e) => isset($ids[$e['from']], $ids[$e['to']])));
-        json_out(['nodes' => $nodes, 'edges' => $edges]);
+        $pillar = (int) input('pillar', 0);
+        $limit = input('all') === '1' ? 0 : max(10, min(400, (int) input('limit', 150)));
+        $etag = '"' . md5(Graph::signature() . "|$pillar|$limit") . '"';
+        header('ETag: ' . $etag); header('Cache-Control: private, max-age=60');
+        if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) { http_response_code(304); exit; }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(Graph::view($pillar ? Hubs::ids($pillar) : null, $limit), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
     }
+
+    public function networkNode(string $id): void
+    {
+        $g = Graph::load();
+        if (!isset($g['nodes'][$id])) json_out(['error' => 'Unknown node'], 404);
+        $n = $g['nodes'][$id]; $detail = [];
+        if ($n['g'] === 'person') {
+            $c = DB::one('SELECT c.role, c.city, c.how_they_help, o.name org FROM contacts c LEFT JOIN organisations o ON o.id = c.org_id WHERE c.id = ?', [(int) substr($id, 1)]);
+            $detail = ['role' => $c['role'] ?? '', 'org' => $c['org'] ?? '', 'city' => $c['city'] ?? '', 'help' => excerpt((string)($c['how_they_help'] ?? ''), 160), 'warmth' => $n['warmth']];
+        }
+        json_out(['node' => $n, 'detail' => $detail] + Graph::neighbours($id));
+    }
+
+    public function networkFind(): void { json_out(['results' => Graph::find((string) input('q', ''))]); }
+
+    public function networkRebuild(): void { $g = Graph::rebuild(); json_out(['ok' => true, 'nodes' => count($g['nodes']), 'edges' => count($g['edges'])]); }
 
     public function calendar(): void
     {

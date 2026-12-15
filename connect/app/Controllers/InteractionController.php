@@ -12,7 +12,7 @@ final class InteractionController
         $type = (string) input('type', ''); $pillar = (int) input('pillar', 0);
         $where = ['1=1']; $params = [];
         if ($type !== '') { $where[] = 'i.type = ?'; $params[] = $type; }
-        if ($pillar) { $where[] = 'i.pillar_id = ?'; $params[] = $pillar; }
+        if ($pillar) { $where[] = 'i.pillar_id IN (' . implode(',', array_map('intval', \App\Services\Hubs::ids($pillar))) . ')'; }
         $rows = DB::all('SELECT i.*, c.first_name, c.last_name, c.photo FROM interactions i JOIN contacts c ON c.id = i.contact_id
             WHERE ' . implode(' AND ', $where) . ' ORDER BY i.occurred_at DESC LIMIT 300', $params);
         $byType = DB::all('SELECT type, COUNT(*) n FROM interactions WHERE occurred_at > NOW() - INTERVAL 90 DAY GROUP BY type');

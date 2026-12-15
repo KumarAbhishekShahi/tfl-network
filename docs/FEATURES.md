@@ -34,12 +34,16 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 | OPP-02 | Drag-and-drop kanban + stage API (won=100%, lost=0%) | `/api/opportunities/{id}/stage` | flows ×2 | ✅ |
 | OPP-03 | Pipeline KPIs (open, weighted, won, win rate) | opportunities index | smoke | ✅ |
 | PRJ-01 | Projects with team members + roles | `/projects*` | smoke | ✅ |
-| **PIL-01** | Pillar hubs: subdomain link, goal, helpers, asks, deals, projects | `/pillars/{slug}` | smoke | ✅ |
+| **PIL-01** | Hubs (pillars): site link, goal, helpers, asks, deals, projects; stats roll up sub-hubs (CR-0004) | `/pillars/{slug}`, `Services/Hubs` | smoke, unit, flows | ✅ |
+| PIL-02 | Add / edit / archive / delete hubs; icon, colour, parent, optional site address (CR-0004) | `POST /pillars*` | unit ×9, flows ×9 | ✅ |
+| PIL-03 | Consulting hub with Strategy Consulting + AI Adoption as sub-hubs on `thefinalleap.top` (CR-0004) | migration `0001-cr-0004-hubs.sql` | flows | ✅ |
 | PIL-02 | Pillar health score | `PillarController::stats` | smoke | ✅ |
 | ASK-01 | Asks with keywords, deadline, outreach tracker (shortlisted/asked/yes/no) | `/asks*` | smoke | ✅ |
 | **MAT-01** | "Who can help?" matching (fit × warmth × closeness, why-matched) | `Services/Matcher`, `/match` | unit ×4 | ✅ |
 | **DSH-01** | Dashboard: hero, KPIs, agenda, needs attention, pillars, 4 charts, cold, on-me/them, recent | `/` | smoke + visual | ✅ |
-| NET-01 | Interactive network graph (vis-network), pillar filter, find, side panel | `/network`, `/api/network` | smoke | ✅ |
+| NET-01 | Interactive network map (vis-network, no physics), hub filter, find anyone, side panel, expand connections (CR-0003) | `/network`, `/api/network*` | smoke, flows | ✅ |
+| NET-02 | Materialised graph store: `graph_edges` + cached server-side layout, auto-rebuilt on data change, ETag (CR-0003, ADR-004) | `Services/Graph` | unit ×5, flows ×7 | ✅ |
+| NET-03 | Reusable renderer (`graph.js`) — hub page "Who powers…" mini-map (CR-0003) | `assets/js/graph.js` | smoke | ✅ |
 | CAL-01 | Month calendar (meetings, commitments, deal steps, birthdays) | `/calendar` | smoke | ✅ |
 | SRC-01 | Global search page + Ctrl/⌘-K command palette | `/search`, `/api/search` | smoke | ✅ |
 | **DAT-01** | CSV import (LinkedIn/Google/generic) with dedupe + tag | `Services/ImportExport` | unit ×6, flows | ✅ |

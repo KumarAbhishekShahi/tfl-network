@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- CR-0004: add / edit / archive hubs; hubs can have sub-hubs; new **Consulting** hub containing Strategy Consulting and AI Adoption, all on `thefinalleap.top` (no separate subdomains); stats, filters and matching roll up sub-hubs.
+- CR-0003: network map is instant — graph kept as a materialised adjacency table + cached server-side layout (no browser physics), top-150 by default, search/expand to reach anyone, ETag caching; 1,700 contacts: cold rebuild 175 ms, cached view 5 ms / 29 KB. ADR-004.
+- Tests: `tests/docker-test.sh` runs the whole suite against a throwaway database (never your data); `TFL_CONFIG` env points the app at a test config. Dev port is 8070 everywhere.
 - CR-0002: restructured into a single deployable `connect/` folder (subdomain document root with index.php); internal folders blocked by .htaccess (two levels) + dev router; 10 new lockdown tests. ADR-003.
 - Fix: invalid/missing CSRF token now returns 403 (419 became a 500 under Apache — found by the Docker CI job).
 - Developer kit: CLAUDE.md, .claude (agents, commands, skill, lint hook), feature register, CR process, test plan, Docker stack with Xdebug, GitHub Actions CI, VS Code tasks/debug, CLI installer + migrations folder.

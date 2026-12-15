@@ -143,17 +143,38 @@ function due_label(?string $date): array
     return [date('d M', strtotime($date)), 'muted'];
 }
 
+/** Active hubs in tree order (parent, then its sub-hubs). Adds 'depth' and 'label' ("Consulting › Strategy Consulting"). */
 function pillars(): array
 {
     static $p = null;
-    if ($p === null) $p = \App\Core\DB::all('SELECT * FROM pillars ORDER BY sort_order, id');
+    if ($p === null) $p = \App\Services\Hubs::flat(\App\Core\DB::all('SELECT * FROM pillars WHERE archived = 0 ORDER BY sort_order, id'));
     return $p;
 }
 
+/** Every hub including archived (for history lookups). */
 function pillar_by_id($id): ?array
 {
-    foreach (pillars() as $p) if ((int)$p['id'] === (int)$id) return $p;
-    return null;
+    static $all = null;
+    if ($all === null) { $all = []; foreach (\App\Core\DB::all('SELECT * FROM pillars') as $r) $all[(int)$r['id']] = $r + ['depth' => 0, 'label' => $r['name']]; }
+    return $all[(int)$id] ?? null;
+}
+
+/** Public address of a hub, or '' when it has none. */
+function pillar_url(array $p): string
+{
+    $s = trim((string)($p['subdomain'] ?? ''));
+    return $s === '' ? '' : 'https://' . preg_replace('#^https?://#i', '', $s);
+}
+
+function pillar_art(string $slug): string
+{
+    return is_file(PUBLIC_ROOT . '/assets/img/illustrations/pillar-' . $slug . '.svg') ? $slug : 'default';
+}
+
+function hub_icons(): array
+{
+    return ['sparkles', 'graduation-cap', 'clapperboard', 'award', 'git-branch', 'rocket', 'compass', 'briefcase', 'building-2', 'users', 'lightbulb', 'target',
+            'globe', 'book-open', 'heart-handshake', 'landmark', 'shield-check', 'cpu', 'megaphone', 'handshake'];
 }
 
 function pillar_chip(?array $p, bool $link = true): string
@@ -231,7 +252,7 @@ function contact_select(array $opts, string $name = 'contact_id', $selected = nu
 function pillar_select(string $name = 'pillar_id', $selected = null, string $empty = 'No specific pillar'): string
 {
     $h = '<select name="' . e($name) . '"><option value="">' . e($empty) . '</option>';
-    foreach (pillars() as $p) $h .= '<option value="' . (int)$p['id'] . '" ' . selected($p['id'], $selected) . '>' . e($p['name']) . '</option>';
+    foreach (pillars() as $p) $h .= '<option value="' . (int)$p['id'] . '" ' . selected($p['id'], $selected) . '>' . e($p['label']) . '</option>';
     return $h . '</select>';
 }
 

@@ -19,7 +19,7 @@ foreach ($nav as $g => $items) foreach ($items as $it) $cmdStatic[] = ['group' =
 foreach ([['Add person', '/people/new', 'user-plus', null], ['Log a conversation', '#', 'message-square-plus', 'm-log'], ['Schedule follow-up / meeting', '#', 'calendar-plus', 'm-followup'],
           ['Add commitment', '#', 'list-plus', 'm-commit'], ['Add opportunity', '#', 'target', 'm-opp'], ['Track a referral', '#', 'git-fork', 'm-ref'], ['New ask', '#', 'megaphone', 'm-ask']] as [$l, $u, $i, $m])
   $cmdStatic[] = ['group' => 'Create', 'label' => $l, 'url' => $u, 'icon' => $i, 'modal' => $m, 'tone' => 'amber'];
-foreach (pillars() as $p) $cmdStatic[] = ['group' => 'Pillars', 'label' => $p['name'], 'sub' => $p['subdomain'], 'url' => '/pillars/' . $p['slug'], 'icon' => $p['icon']];
+foreach (pillars() as $p) $cmdStatic[] = ['group' => 'Pillars', 'label' => $p['label'], 'sub' => $p['subdomain'], 'url' => '/pillars/' . $p['slug'], 'icon' => $p['icon']];
 ?><!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -48,7 +48,7 @@ foreach (pillars() as $p) $cmdStatic[] = ['group' => 'Pillars', 'label' => $p['n
     <div class="nav-label">The Final Leap</div>
     <div class="side-pillars">
       <?php foreach (pillars() as $p): ?>
-        <a href="https://<?= e($p['subdomain']) ?>" target="_blank" rel="noopener" style="--pc:<?= e($p['color']) ?>" title="Open <?= e($p['subdomain']) ?>"><span class="dot"></span><?= e($p['name']) ?><?= icon('external-link', 'ext') ?></a>
+        <a href="<?= e(pillar_url($p) ?: '/pillars/' . $p['slug']) ?>" <?= pillar_url($p) ? 'target="_blank" rel="noopener"' : '' ?> style="--pc:<?= e($p['color']) ?>;<?= $p['depth'] ? 'padding-left:26px;font-size:.92em' : '' ?>" title="<?= e($p['subdomain'] ?: 'Open hub') ?>"><span class="dot"></span><?= e($p['name']) ?><?= pillar_url($p) ? icon('external-link', 'ext') : '' ?></a>
       <?php endforeach; ?>
     </div>
     <nav class="nav" style="margin-top:10px">
@@ -129,7 +129,7 @@ foreach (pillars() as $p) $cmdStatic[] = ['group' => 'Pillars', 'label' => $p['n
 <script src="/assets/vendor/lucide.min.js"></script>
 <script src="<?= asset('js/app.js') ?>"></script>
 <?php foreach ($GLOBALS['__need'] ?? [] as $s): ?><script src="/assets/vendor/<?= e($s) ?>"></script>
-<?php endforeach; ?><?php if (!empty($GLOBALS['__need'])): ?><script src="<?= asset('js/viz.js') ?>"></script><?php endif; ?>
+<?php endforeach; ?><?php if (!empty($GLOBALS['__need'])): ?><script src="<?= asset('js/viz.js') ?>"></script><?php endif; ?><?php if (in_array('vis-network.min.js', $GLOBALS['__need'] ?? [], true)): ?><script src="<?= asset('js/graph.js') ?>"></script><?php endif; ?>
 <?= $GLOBALS['__js'] ?? '' ?>
 </body>
 </html>

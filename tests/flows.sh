@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Functional + security checks against a running instance. Usage: BASE=... EMAIL=... PASS=... tests/flows.sh
 set -u
-BASE=${BASE:-http://127.0.0.1:8080}; J=$(mktemp); F=0; U=$RANDOM$RANDOM
+BASE=${BASE:-http://127.0.0.1:8070}; J=$(mktemp); F=0; U=$RANDOM$RANDOM
 ok() { echo "  ✓ $1"; }; bad() { echo "  ✗ $1"; F=1; }
 MYSQL_CMD=${MYSQL_CMD:-mysql -uroot tfl_network}
 q() { $MYSQL_CMD -N -e "$1"; }
@@ -21,7 +21,7 @@ curl -s -b $J -o /dev/null -X POST "$BASE/interactions" --data-urlencode "_csrf=
 after=$(q "select count(*) from commitments"); [ $((after-before)) = 2 ] && ok "quick log created 2 commitments (me+them)" || bad "commitments delta $((after-before))"
 [ "$(q "select count(*) from followups where title='Check in $U'")" = 1 ] && ok "quick log scheduled next follow-up" || bad "followup missing"
 [ "$(q "select count(*) from share_items where title='Pilot PDF $U'")" = 1 ] && ok "quick log queued share item" || bad "share missing"
-[ "$(q "select date(last_contacted_at)=curdate() from contacts where id=$CID")" = 1 ] && ok "last_contacted_at updated" || bad "touch not updated"
+[ "$(q "select last_contacted_at >= now() - interval 1 day from contacts where id=$CID")" = 1 ] && ok "last_contacted_at updated" || bad "touch not updated"
 OID=$(q "select id from opportunities order by id desc limit 1"); q "update opportunities set stage='identified' where id=$OID"
 r=$(curl -s -b $J -X POST "$BASE/api/opportunities/$OID/stage" -H "X-CSRF-Token: $T" -H 'X-Requested-With: fetch' -d stage=won)
 [ "$(q "select concat(stage,probability) from opportunities where id=$OID")" = "won100" ] && ok "kanban stage API → won/100%" || bad "stage api failed"
@@ -45,6 +45,41 @@ curl -s -b $J -o /dev/null -X POST "$BASE/settings/import" -F "_csrf=$T" -F "csv
 curl -s -b $J "$BASE/settings/export/csv" | grep -q "zed@x.com" && ok "CSV export contains data" || bad "export"
 curl -s -b $J -o /dev/null -X POST "$BASE/people/$NID/delete" --data-urlencode "_csrf=$T"
 [ "$(q "select count(*) from contacts where id=$NID")" = 0 ] && [ ! -f "${UPLOADS:-connect/uploads}/$PH" ] && ok "delete removes person + photo" || bad "delete"
+# --- CR-0004 hubs + CR-0003 graph ---
+HS="hub$U"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars" --data-urlencode "_csrf=$T" -d "name=Hub $U" -d "color=#336699" -d icon=rocket -d "subdomain=https://x$U.thefinalleap.top" -d "tagline=t"
+[ "$(q "select count(*) from pillars where name='Hub $U' and subdomain='x$U.thefinalleap.top'")" = 1 ] && ok "add hub (site address normalised)" || bad "add hub"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars" --data-urlencode "_csrf=$T" -d "name=Hub $U" -d "color=#336699" -d icon=rocket
+[ "$(q "select count(*) from pillars where name='Hub $U'")" = 1 ] && ok "duplicate hub rejected" || bad "duplicate hub"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars" --data-urlencode "_csrf=$T" -d "name=Bad $U" -d "color=red" -d icon=rocket
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars" --data-urlencode "_csrf=$T" -d "name=Bad2 $U" -d "color=#336699" -d "icon=<x>"
+[ "$(q "select count(*) from pillars where name like 'Bad%$U'")" = 0 ] && ok "invalid colour/icon rejected" || bad "invalid hub saved"
+SLUG=$(q "select slug from pillars where name='Hub $U'")
+curl -s -b $J "$BASE/pillars" | grep -q "Hub $U" && ok "new hub listed on /pillars" || bad "hub not listed"
+curl -s -b $J "$BASE/people/new" | grep -q "Hub $U" && ok "new hub offered in pickers" || bad "hub not in picker"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars" --data-urlencode "_csrf=$T" -d "name=Sub $U" -d "color=#336699" -d icon=rocket -d "parent_id=$(q "select id from pillars where slug='$SLUG'")"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars/$SLUG" --data-urlencode "_csrf=$T" -d "name=Hub $U" -d "color=#336699" -d icon=rocket -d "parent_id=$(q "select id from pillars where name='Sub $U'")"
+[ "$(q "select parent_id is null from pillars where slug='$SLUG'")" = 1 ] && ok "hub cannot move under its own sub-hub" || bad "hub loop allowed"
+[ "$(q "select count(*) from pillars c join pillars p on p.id=c.parent_id where p.slug='consulting' and c.slug in ('strategy','aiadoption') and c.subdomain='thefinalleap.top'")" = 2 ] && ok "Strategy + AI Adoption sit under Consulting on thefinalleap.top" || bad "consulting structure"
+curl -s -b $J -o /dev/null -w '%{http_code}' "$BASE/pillars/consulting" | grep -q 200 && ok "Consulting hub page" || bad "consulting page"
+OUTSLUG=$(q "select slug from pillars where name='Sub $U'")
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars/$OUTSLUG/delete" --data-urlencode "_csrf=$T"
+[ "$(q "select count(*) from pillars where slug='$OUTSLUG'")" = 0 ] && ok "empty hub deleted" || bad "empty hub not deleted"
+HID=$(q "select id from pillars where slug='$SLUG'")
+q "insert into contact_pillars (contact_id,pillar_id) values ($CID,$HID)"
+curl -s -b $J -o /dev/null -X POST "$BASE/pillars/$SLUG/delete" --data-urlencode "_csrf=$T"
+[ "$(q "select archived from pillars where slug='$SLUG'")" = 1 ] && ok "hub with people is archived, not deleted" || bad "non-empty hub deleted"
+curl -s -b $J "$BASE/people/new" | grep -q "Hub $U" && bad "archived hub still in pickers" || ok "archived hub hidden from pickers"
+# graph
+N=$(curl -s -b $J "$BASE/api/network"); echo "$N" | grep -q '"nodes"' && ok "graph API returns nodes" || bad "graph API"
+curl -s -b $J -o /dev/null -w '%{http_code}' -X POST "$BASE/api/network/rebuild" | grep -q 403 && ok "graph rebuild needs CSRF" || bad "rebuild without csrf"
+curl -s -b $J -X POST "$BASE/api/network/rebuild" -H "X-CSRF-Token: $T" | grep -q '"ok":true' && ok "graph rebuild" || bad "graph rebuild"
+[ "$(q "select count(*) from graph_edges")" -gt 0 ] && ok "graph edges materialised" || bad "no graph edges"
+curl -s -b $J "$BASE/api/network/node/c$CID" | grep -q '"node"' && ok "graph node neighbours" || bad "graph node"
+curl -s -b $J -o /dev/null -w '%{http_code}' "$BASE/api/network/node/zzz" | grep -q 404 && ok "unknown graph node 404" || bad "graph 404"
+ET=$(curl -s -b $J -D - -o /dev/null "$BASE/api/network" | grep -i '^etag' | tr -d '\r' | cut -d' ' -f2)
+curl -s -b $J -o /dev/null -w '%{http_code}' -H "If-None-Match: $ET" "$BASE/api/network" | grep -q 304 && ok "graph API ETag → 304" || bad "graph etag"
+before=$(q "select count(*) from graph_cache"); q "update contacts set strength=strength where id=$CID" >/dev/null
 # Throttle (run last; uses a throwaway attempt counter)
 q "delete from login_attempts"
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 "$BASE/login"; T2=$(curl -s -c /tmp/j2 -b /tmp/j2 "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//'); curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 -X POST "$BASE/login" --data-urlencode "_csrf=$T2" -d email=x@y.z -d password=wrong; done

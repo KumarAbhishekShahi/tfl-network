@@ -3,3 +3,4 @@
 - Dev kit added (ADR-002): CLAUDE.md, .claude agents/commands/skill/hook, CR process, FEATURES/TEST-PLAN/CHANGELOG, Docker + Xdebug, GitHub Actions CI, VS Code tasks/launch
 - Next: owner deploys to cPanel; phase-2 candidates in docs/FEATURES.md (AI-01, NTF-01, CAL-02, AUTH-05, INT-03) — raise CRs via /new-cr
 - CR-0002 done: `connect/` is the deployable docroot (ADR-003); lockdown verified under Apache + php -S
+- CR-0003 done: network map instant (materialised graph + server layout, ADR-004); CR-0004 done: add/edit/archive hubs, Consulting hub with Strategy Consulting + AI Adoption on thefinalleap.top

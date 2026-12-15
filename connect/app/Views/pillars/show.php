@@ -1,15 +1,19 @@
-<?php use App\Services\Warmth; ?>
+<?php use App\Services\Warmth; need('vis-network.min.js'); ?>
 <section class="hero pillar-hero reveal mb" style="--pc:<?= e($p['color']) ?>">
-  <img class="hero-art pillar-art" src="/assets/img/illustrations/pillar-<?= e($p['slug']) ?>.svg" alt="">
-  <span class="chip" style="background:rgba(255,255,255,.16);color:#fff"><?= icon($p['icon']) ?>Pillar</span>
+  <img class="hero-art pillar-art" src="/assets/img/illustrations/pillar-<?= e(pillar_art($p['slug'])) ?>.svg" alt="">
+  <span class="chip" style="background:rgba(255,255,255,.16);color:#fff"><?= icon($p['icon']) ?><?= $parent ? '<a href="/pillars/' . e($parent['slug']) . '" style="color:#fff">' . e($parent['name']) . '</a> › Sub-hub' : 'Hub' ?></span>
   <h1 style="margin-top:10px"><?= e($p['name']) ?></h1>
   <p><?= e($p['tagline']) ?><?= $p['goal'] ? '<br><b style="color:#fff">Looking for:</b> ' . e($p['goal']) : '' ?></p>
-  <div class="btn-group"><a class="btn btn-glass" href="https://<?= e($p['subdomain']) ?>" target="_blank" rel="noopener"><?= icon('external-link') ?><?= e($p['subdomain']) ?></a>
+  <div class="btn-group"><?php if (pillar_url($p)): ?><a class="btn btn-glass" href="<?= e(pillar_url($p)) ?>" target="_blank" rel="noopener"><?= icon('external-link') ?><?= e($p['subdomain']) ?></a><?php endif; ?>
     <button class="btn btn-amber" data-modal="m-ask" data-set-pillar-id="<?= (int)$p['id'] ?>"><?= icon('megaphone') ?>New ask</button>
     <button class="btn btn-glass" data-modal="m-opp" data-set-pillar-id="<?= (int)$p['id'] ?>"><?= icon('target') ?>Opportunity</button>
     <button class="btn btn-glass" data-modal="m-pillar"><?= icon('settings-2') ?>Edit</button></div>
   <div class="hero-stats"><div><b><?= $stats['helpers'] ?></b><span>Helpers</span></div><div><b><?= $stats['open'] ?></b><span>Open deals</span></div><div><b><?= money($stats['value']) ?></b><span>Pipeline</span></div><div><b><?= $stats['won'] ?></b><span>Won</span></div><div><b><?= $stats['health'] ?>/100</b><span>Health</span></div></div>
 </section>
+
+<?php if ($kids): ?><div class="card reveal mb"><div class="card-head"><span class="ico-bubble"><?= icon('layers') ?></span><h2>Sub-hubs</h2></div><div class="chips"><?php foreach ($kids as $k): ?><a class="chip chip-pillar" style="--pc:<?= e($k['color']) ?>" href="/pillars/<?= e($k['slug']) ?>"><?= icon($k['icon']) ?><?= e($k['name']) ?></a><?php endforeach; ?></div></div><?php endif; ?>
+<?php if ($helpers): ?><div class="card reveal mb"><div class="card-head"><span class="ico-bubble amber"><?= icon('share-2') ?></span><h2>Who powers <?= e($p['name']) ?></h2><span class="spacer"></span><a class="link-more" href="/network">Full map</a></div><div class="mini-graph" id="hub-graph"></div></div>
+<?php start_script(); ?><script>TFLGraph.mount(document.getElementById('hub-graph'), { pillar: <?= (int)$p['id'] ?>, limit: 60, mini: true });</script><?php end_script(); ?><?php endif; ?>
 
 <div class="grid g-main">
   <div class="stack">
@@ -44,7 +48,10 @@
   </div>
 </div>
 <dialog class="modal" id="m-pillar" style="width:min(560px,calc(100vw - 24px))"><form method="post" action="/pillars/<?= e($p['slug']) ?>"><?= csrf_field() ?>
-  <div class="modal-head"><h2>Edit pillar</h2><button type="button" class="x" data-close><?= icon('x') ?></button></div>
-  <div class="modal-body"><div class="form-grid"><label>Name<input name="name" value="<?= e($p['name']) ?>"></label><label>Colour<input type="color" name="color" value="<?= e($p['color']) ?>"></label>
-    <label class="span-2">Subdomain<input name="subdomain" value="<?= e($p['subdomain']) ?>"></label><label class="span-2">Tagline<input name="tagline" value="<?= e($p['tagline']) ?>"></label><label class="span-2">What it's looking for<textarea name="goal"><?= e($p['goal']) ?></textarea></label></div></div>
-  <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form></dialog>
+  <div class="modal-head"><h2>Edit hub</h2><button type="button" class="x" data-close><?= icon('x') ?></button></div>
+  <div class="modal-body"><?php $hub = $p; require __DIR__ . '/_form.php'; ?></div>
+  <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>
+  <div class="modal-body" style="border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="/pillars/<?= e($p['slug']) ?>/archive"><?= csrf_field() ?><button class="btn btn-sm"><?= $p['archived'] ? 'Restore hub' : 'Archive hub' ?></button></form>
+    <form method="post" action="/pillars/<?= e($p['slug']) ?>/delete" onsubmit="return confirm('Delete this hub? If it has people, deals or history it will be archived instead.')"><?= csrf_field() ?><button class="btn btn-sm btn-danger">Delete</button></form>
+  </div></dialog>
