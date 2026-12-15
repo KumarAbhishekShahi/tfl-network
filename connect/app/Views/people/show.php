@@ -62,6 +62,7 @@ $hasChain = $c['referred_by_id'] || $introduced || $referralsOut;
     <button class="btn" data-modal="m-followup" data-set-contact-id="<?= $cid ?>"><?= icon('calendar-plus') ?>Schedule</button>
     <button class="btn" data-modal="m-commit" data-set-contact-id="<?= $cid ?>"><?= icon('list-plus') ?>Commitment</button>
     <button class="btn" data-modal="m-share" data-set-contact-id="<?= $cid ?>"><?= icon('share') ?>Share</button>
+    <?php if (!empty($c['email']) && empty($c['email_optout'])): ?><button class="btn" data-modal="m-email"><?= icon('mail') ?>Email</button><?php endif; ?>
     <button class="btn" data-modal="m-ref" data-set-referrer-id="<?= $cid ?>"><?= icon('git-fork') ?>They referred someone</button>
     <button class="btn" data-modal="m-opp" data-set-source-contact-id="<?= $cid ?>"><?= icon('target') ?>Opportunity</button>
     <span class="spacer"></span>
@@ -177,3 +178,11 @@ $hasChain = $c['referred_by_id'] || $introduced || $referralsOut;
     </div>
   </div>
 </div>
+<?php if (!empty($c['email']) && empty($c['email_optout'])): require __DIR__ . '/../mail/compose_modal.php'; start_script(); ?><script>
+(function () {
+  const m = document.getElementById('m-email'); if (!m) return;
+  const T = JSON.parse(document.getElementById('em-tpls').textContent);
+  document.getElementById('em-tpl').addEventListener('change', (e) => { const t = T[e.target.value]; if (t) { document.getElementById('em-subject').value = t.subject; document.getElementById('em-body').value = t.body; } });
+  if (new URLSearchParams(location.search).get('email') === '1') { m.showModal(); history.replaceState(null, '', location.pathname); }
+})();
+</script><?php end_script(); endif; ?>

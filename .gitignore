@@ -7,3 +7,6 @@ connect/uploads/*
 *.zip
 .env
 .DS_Store
+
+# Mail secret key (generated on first save of SMTP settings)
+connect/config/mail.key

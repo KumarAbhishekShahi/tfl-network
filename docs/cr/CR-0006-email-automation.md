@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved (owner request 2026-12-16) |
+| Status | Done (2026-12-16) |
 | Raised | 2026-12-16 by owner |
 | Priority | P1 |
 | Pillar(s) | All |
@@ -40,6 +40,13 @@ TFL Connect can email by itself: a **daily digest to the owner** (today's to-do)
 - Cron (cPanel): `*/10 * * * * /usr/local/bin/php /home/USER/connect.thefinalleap.top/tools/send-due.php`.
 - ADR needed? yes — ADR-005 (email architecture).
 
+## Implementation notes (dev)
+- The key for the encrypted SMTP password lives in `connect/config/mail.key` (created on first save; git-ignored; folder is web-blocked). `config/config.php` is untouched.
+- Reminder dedupe key includes the scheduled time, so a rescheduled follow-up gets a fresh reminder.
+- Digest is skipped when nothing needs doing (no empty mail). Reconnect nudges appear in the digest but are not counted as to-dos.
+- A sent manual email creates an `email` conversation and updates last-contacted.
+- Not covered by automated tests: real SSL/STARTTLS handshakes and real cPanel delivery (needs the owner's mailbox credentials) — use Settings → "Send test email" after configuring.
+
 ## Test plan (qa)
 | AC | Test | File |
 |---|---|---|
@@ -50,4 +57,4 @@ TFL Connect can email by itself: a **daily digest to the owner** (today's to-do)
 | SMTP wire | optional integration against Mailpit (`docker compose --profile tools`) | tests/flows.sh (skipped if absent) |
 
 ## Sign-off
-- [ ] Tests green · [ ] Security review · [ ] docs/.10x updated
+- [x] Tests green · [x] Security review (self) · [x] docs/.10x updated

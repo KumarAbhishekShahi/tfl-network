@@ -89,6 +89,39 @@ curl -s -b $J -X POST "$BASE/api/commitments/$TID/done" -H "X-CSRF-Token: $T" | 
 curl -s -b $J "$BASE/" | grep -q "Today test $U" && bad "done item still listed" || ok "done item leaves Today"
 q "update contacts set last_contacted_at=null where id=$CID"
 curl -s -b $J "$BASE/people?due=never&q=$(q "select first_name from contacts where id=$CID" | head -c 20)" | grep -q "/people/$CID" && ok "never-contacted filter finds person" || bad "never filter"
+# --- CR-0006 email ---
+export TFL_MAIL_KEY_FILE=${TFL_MAIL_KEY_FILE:-}
+curl -s -b $J -o /dev/null -X POST "$BASE/settings/email" --data-urlencode "_csrf=$T" -d transport=log -d "from_email=me$U@thefinalleap.top" -d "from_name=Me" -d host=mail.example.com -d port=587 -d security=tls -d "user=u$U" --data-urlencode "pass=SuperSecret$U" -d digest_hour=8 -d daily_cap=10
+[ "$(q "select v from settings where k='mail_from_email'")" = "me$U@thefinalleap.top" ] && ok "email settings saved" || bad "email settings not saved"
+PW=$(q "select v from settings where k='mail_pass'"); [ -n "$PW" ] && [ "${PW#v1:}" != "$PW" ] && ! echo "$PW" | grep -q "SuperSecret" && ok "SMTP password stored encrypted" || bad "password not encrypted ($PW)"
+curl -s -b $J "$BASE/settings" | grep -q "SuperSecret$U" && bad "SMTP password leaked into HTML" || ok "SMTP password never rendered"
+curl -s -b $J -o /dev/null -w '%{http_code}' -X POST "$BASE/settings/email" -d transport=smtp | grep -q 403 && ok "email settings need CSRF" || bad "email settings without csrf"
+curl -s -b $J -o /dev/null -X POST "$BASE/settings/email" --data-urlencode "_csrf=$T" -d transport=log -d "from_email=me$U@thefinalleap.top" -d from_name=Me -d host=mail.example.com -d port=587 -d security=tls -d "user=u$U" -d digest_hour=8 -d daily_cap=10
+[ "$(q "select v from settings where k='mail_pass'")" = "$PW" ] && ok "blank password keeps the saved one" || bad "password wiped"
+curl -s -b $J -o /dev/null -X POST "$BASE/settings/email" --data-urlencode "_csrf=$T" -d transport=smtp -d "host=bad host!" -d port=587
+[ "$(q "select v from settings where k='mail_transport'")" = log ] && ok "invalid SMTP host rejected" || bad "bad host saved"
+curl -s -b $J -o /dev/null -X POST "$BASE/settings/email/test" --data-urlencode "_csrf=$T"
+[ "$(q "select status from outbox where kind='test' order by id desc limit 1")" = sent ] && ok "test email recorded as sent (log transport)" || bad "test email"
+q "update contacts set email='mailflow$U@example.com', email_optout=0 where id=$CID"
+curl -s -b $J -o /dev/null -X POST "$BASE/people/$CID/email" --data-urlencode "_csrf=$T" --data-urlencode "subject=Hello $U" --data-urlencode "body=Hi there"
+[ "$(q "select status from outbox where subject='Hello $U'")" = sent ] && ok "compose to a person sends and records" || bad "compose"
+[ "$(q "select count(*) from interactions where contact_id=$CID and type='email' and summary like '%Hello $U%'")" = 1 ] && ok "sent email logged as a conversation" || bad "email not logged"
+curl -s -b $J -o /dev/null -X POST "$BASE/people/$CID/email" --data-urlencode "_csrf=$T" --data-urlencode "subject=Later $U" --data-urlencode "body=Hi" -d "send_at=2031-01-01T10:00"
+[ "$(q "select status from outbox where subject='Later $U'")" = queued ] && ok "scheduled email waits in the queue" || bad "schedule"
+curl -s -b $J "$BASE/outbox" | grep -q "Later $U" && ok "outbox lists it" || bad "outbox"
+OBID=$(q "select id from outbox where subject='Later $U'")
+curl -s -b $J -o /dev/null -X POST "$BASE/outbox/$OBID/cancel" --data-urlencode "_csrf=$T"
+[ "$(q "select status from outbox where id=$OBID")" = cancelled ] && ok "queued email can be cancelled" || bad "cancel"
+q "update contacts set email_optout=1 where id=$CID"
+curl -s -b $J -o /dev/null -X POST "$BASE/people/$CID/email" --data-urlencode "_csrf=$T" --data-urlencode "subject=Blocked $U" --data-urlencode "body=Hi"
+[ "$(q "select count(*) from outbox where subject='Blocked $U'")" = 0 ] && ok "opted-out contact cannot be emailed" || bad "opt-out ignored"
+q "update contacts set email_optout=0 where id=$CID"
+curl -s -b $J -o /dev/null -X POST "$BASE/followups" --data-urlencode "_csrf=$T" -d contact_id=$CID -d kind=meeting -d "title=Rem flow $U" -d "scheduled_at=2031-02-01T10:00" -d email_reminder_hours=24
+[ "$(q "select email_reminder_hours from followups where title='Rem flow $U'")" = 24 ] && ok "follow-up stores email reminder option" || bad "reminder option"
+curl -s -b $J -o /dev/null -X POST "$BASE/followups" --data-urlencode "_csrf=$T" -d contact_id=$CID -d kind=meeting -d "title=Rem bad $U" -d "scheduled_at=2031-02-01T10:00" -d email_reminder_hours=9999
+[ "$(q "select email_reminder_hours is null from followups where title='Rem bad $U'")" = 1 ] && ok "reminder hours whitelisted" || bad "reminder hours not validated"
+curl -s -b $J "$BASE/people/$CID" | grep -q 'id="m-email"' && ok "person page offers Email" || bad "no email dialog"
+curl -s -b $J "$BASE/settings" | grep -q 'send-due.php' && ok "settings shows the cron command" || bad "no cron help"
 # Throttle (run last; uses a throwaway attempt counter)
 q "delete from login_attempts"
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 "$BASE/login"; T2=$(curl -s -c /tmp/j2 -b /tmp/j2 "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//'); curl -s -o /dev/null -c /tmp/j2 -b /tmp/j2 -X POST "$BASE/login" --data-urlencode "_csrf=$T2" -d email=x@y.z -d password=wrong; done

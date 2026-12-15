@@ -12,6 +12,7 @@ while IFS= read -r f; do php -l "$f" >/dev/null || { echo "  ✗ $f"; FAIL=1; };
 [ $FAIL = 0 ] && echo "  ✓ all PHP files parse"
 echo "▶ Unit tests"; php tests/run.php || FAIL=1
 if [ "${1:-}" != "--quick" ]; then
+  echo "▶ Email automation (database + fake SMTP)"; php tests/mail.php || FAIL=1
   echo "▶ Smoke (every route)"; DEMO=${DEMO:-1} bash tests/smoke.sh | grep -v '^ok' ; [ "${PIPESTATUS[0]}" = 0 ] && echo "  ✓ all routes 200" || FAIL=1
   echo "▶ Flows & security"; bash tests/flows.sh || FAIL=1
 fi

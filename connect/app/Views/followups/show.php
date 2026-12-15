@@ -44,6 +44,7 @@
       <label>Location / link<input name="location" value="<?= e($f['location']) ?>"></label>
       <label>Agenda<textarea name="agenda"><?= e($f['agenda']) ?></textarea></label>
       <label>Prep notes<textarea name="prep_notes"><?= e($f['prep_notes']) ?></textarea></label>
+      <label>Email a reminder to them<select name="email_reminder_hours"><option value="">No — only remind me</option><?php foreach ([2 => '2 hours before', 24 => '1 day before', 48 => '2 days before'] as $h => $l): ?><option value="<?= $h ?>" <?= selected($h, $f['email_reminder_hours']) ?>><?= $l ?></option><?php endforeach; ?></select></label>
       <label>Outcome<textarea name="outcome"><?= e($f['outcome']) ?></textarea></label>
       <button class="btn btn-primary">Save</button>
     </form>

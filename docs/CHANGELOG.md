@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CR-0006: the app emails by itself — daily Today digest to you, reminder emails to people before meetings (opt-in per follow-up), compose-and-send or schedule from any profile, outbox with retry/cancel, SMTP/mail()/log transports, per-person opt-out, daily cap, encrypted SMTP password. cPanel cron: `tools/send-due.php` every 10 min; Docker `scheduler` service + optional Mailpit. ADR-005.
 - CR-0005: dashboard opens with a **Today** to-do (tick, snooze, email, progress, next-best-action hints); People list gets "overdue / never contacted" filters and pagination; keyboard shortcuts.
 - CR-0004: add / edit / archive hubs; hubs can have sub-hubs; new **Consulting** hub containing Strategy Consulting and AI Adoption, all on `thefinalleap.top` (no separate subdomains); stats, filters and matching roll up sub-hubs.
 - CR-0003: network map is instant — graph kept as a materialised adjacency table + cached server-side layout (no browser physics), top-150 by default, search/expand to reach anyone, ETag caching; 1,700 contacts: cold rebuild 175 ms, cached view 5 ms / 29 KB. ADR-004.

@@ -5,3 +5,4 @@
 - CR-0002 done: `connect/` is the deployable docroot (ADR-003); lockdown verified under Apache + php -S
 - CR-0003 done: network map instant (materialised graph + server layout, ADR-004); CR-0004 done: add/edit/archive hubs, Consulting hub with Strategy Consulting + AI Adoption on thefinalleap.top
 - CR-0005 done: Today panel on dashboard, People filters + pagination, keyboard shortcuts
+- CR-0006 done: automatic email (digest, reminders, compose/schedule, outbox); owner action: Settings → Email → SMTP + cPanel cron (see README)

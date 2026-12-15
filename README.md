@@ -83,3 +83,9 @@ Owner-only login (bcrypt, session hardening, 12h idle timeout, throttled after 6
 
 ## Backups
 Settings → Export (JSON / CSV / vCard), plus cPanel → Backup for the MySQL database and `connect/uploads`.
+
+## Automatic email (reminders, daily digest, follow-ups)
+1. **Settings → Email**: choose *SMTP*, enter your cPanel mailbox (host `mail.yourdomain`, port 587 STARTTLS or 465 SSL, username = full address), press **Send test email**.
+2. **cPanel → Cron Jobs**, every 10 minutes: `/usr/local/bin/php /home/USER/connect.thefinalleap.top/tools/send-due.php >/dev/null 2>&1` (exact line is shown in Settings → Email).
+3. Tick **Daily digest** to get a "Today" email each morning; tick **Email a reminder to them** on a follow-up to remind the other person automatically.
+Docker: the `scheduler` service replaces cron; `docker compose --profile tools up -d` adds Mailpit at http://localhost:8025 (SMTP host `mailpit`, port 1025, security None).

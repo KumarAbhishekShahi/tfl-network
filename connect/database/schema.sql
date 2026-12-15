@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS contacts (
   last_contacted_at DATETIME NULL,
   is_demo TINYINT(1) NOT NULL DEFAULT 0,
   archived TINYINT(1) NOT NULL DEFAULT 0,
+  email_optout TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_contact_name (first_name, last_name),
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS followups (
   location VARCHAR(255) NULL,
   agenda TEXT NULL,
   prep_notes TEXT NULL,
+  email_reminder_hours SMALLINT UNSIGNED NULL,
   status ENUM('scheduled','done','cancelled') NOT NULL DEFAULT 'scheduled',
   outcome TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -266,4 +268,29 @@ CREATE TABLE IF NOT EXISTS graph_cache (
   k VARCHAR(40) NOT NULL PRIMARY KEY,
   sig CHAR(32) NOT NULL,
   payload MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- CR-0006: outgoing email
+CREATE TABLE IF NOT EXISTS outbox (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kind ENUM('digest','reminder','manual','test') NOT NULL DEFAULT 'manual',
+  contact_id INT UNSIGNED NULL,
+  followup_id INT UNSIGNED NULL,
+  to_email VARCHAR(190) NOT NULL,
+  to_name VARCHAR(190) NULL,
+  subject VARCHAR(255) NOT NULL,
+  body_text MEDIUMTEXT NOT NULL,
+  body_html MEDIUMTEXT NULL,
+  status ENUM('queued','sent','failed','cancelled','skipped') NOT NULL DEFAULT 'queued',
+  send_after DATETIME NOT NULL,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  last_error VARCHAR(255) NULL,
+  sent_at DATETIME NULL,
+  dedupe_key VARCHAR(80) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_outbox_dedupe (dedupe_key),
+  INDEX idx_outbox_due (status, send_after),
+  INDEX idx_outbox_contact (contact_id),
+  CONSTRAINT fk_ob_c FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL,
+  CONSTRAINT fk_ob_f FOREIGN KEY (followup_id) REFERENCES followups(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

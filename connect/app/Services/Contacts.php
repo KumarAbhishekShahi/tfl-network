@@ -24,6 +24,7 @@ final class Contacts
         $data['birthday'] = nullable($in['birthday'] ?? null);
         $ref = int_or_null($in['referred_by_id'] ?? null);
         $data['referred_by_id'] = ($ref && $ref !== $id) ? $ref : null;
+        if (isset($in['email_optout_present'])) $data['email_optout'] = empty($in['email_optout']) ? 0 : 1; // only the full edit form sends this
         $data['org_id'] = self::orgId((string)($in['org_name'] ?? ''));
 
         return DB::tx(function () use ($data, $id, $in) {

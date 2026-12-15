@@ -18,6 +18,7 @@ services:
 
   app:
     build: { context: ., target: dev }
+    image: tfl-network-app:dev
     depends_on: { db: { condition: service_healthy } }
     ports: ["8070:80"]
     environment:
@@ -39,6 +40,21 @@ services:
     volumes:
       - ./:/var/www/html          # live-edit from VS Code
     extra_hosts: ["host.docker.internal:host-gateway"]
+
+  # Local stand-in for the cPanel cron job: queues the daily digest + reminders and sends due email every 5 minutes.
+  scheduler:
+    image: tfl-network-app:dev
+    depends_on: { app: { condition: service_started } }
+    entrypoint: ["sh", "-c", "cd /var/www/html && while true; do php connect/tools/send-due.php; sleep 300; done"]
+    environment: { DB_HOST: db, DB_NAME: tfl_network, DB_USER: tfl, DB_PASS: tflpass }
+    volumes: ["./:/var/www/html"]
+
+  # Catches outgoing mail so you can see it:  docker compose --profile tools up -d  →  http://localhost:8025
+  # In Settings → Email choose SMTP, host mailpit, port 1025, security None.
+  mailpit:
+    image: axllent/mailpit
+    profiles: [tools]
+    ports: ["8025:8025"]
 
   phpmyadmin:
     image: phpmyadmin:5

@@ -2,7 +2,7 @@
 // Unit tests for pure logic. Run: php tests/run.php
 declare(strict_types=1);
 require __DIR__ . '/../connect/app/bootstrap.php';
-use App\Services\{Warmth, Matcher, ImportExport, Graph, Hubs, Today};
+use App\Services\{Warmth, Matcher, ImportExport, Graph, Hubs, Today, Mailer, MailTemplates, Notifier, Secret};
 
 $pass = 0; $fail = 0;
 function t(string $name, bool $ok): void { global $pass, $fail; $ok ? $pass++ : $fail++; echo ($ok ? "  ✓ " : "  ✗ ") . $name . PHP_EOL; }
@@ -82,6 +82,32 @@ t('empty list = 100% and no items', Today::build([], 0)['pct'] === 100 && Today:
 $sg = Today::suggestions(['title' => 'Send deck', 'contact_id' => 4, 'first_name' => 'Asha', 'last_name' => 'Rao', 'days' => 9], ['id' => 7, 'first_name' => 'Ravi', 'last_name' => null, 'strength' => 5], ['id' => 2, 'title' => 'Faculty']);
 t('three suggestions with links', count($sg) === 3 && $sg[0]['url'] === '/people/4#commitments' && str_contains($sg[0]['text'], '9 days'));
 t('no data → no suggestions', Today::suggestions(null, null, null) === []);
+
+echo "Mail (CR-0006)\n";
+$raw = Mailer::build(['from_email' => 'me@thefinalleap.top', 'from_name' => 'Kumar Ünï', 'to_email' => 'a@x.com', 'to_name' => 'Asha', 'subject' => "Hello ✓\r\nBcc: evil@x.com", 'text' => "Line1\n.dot line\n", 'html' => '<b>hi</b>'], 'BND', 1800000000);
+t('message uses CRLF and has multipart/alternative', str_contains($raw, "\r\nContent-Type: multipart/alternative; boundary=\"BND\"") && !preg_match('/(?<!\r)\n/', $raw));
+t('subject header injection neutralised + UTF-8 encoded', !str_contains($raw, "\r\nBcc:") && str_contains($raw, 'Subject: =?UTF-8?B?'));
+t('From name encoded, To present', str_contains($raw, 'From: =?UTF-8?B?') && str_contains($raw, 'To: Asha <a@x.com>'));
+t('has Message-ID, MIME-Version, Date', (bool) preg_match('/\r\nMessage-ID: <[0-9a-f]+@thefinalleap\.top>/', $raw) && str_contains($raw, 'MIME-Version: 1.0') && str_contains($raw, 'Date: '));
+$plain = Mailer::build(['from_email' => 'me@x.com', 'to_email' => 'a@x.com', 'subject' => 'Hi', 'text' => 'Body'], null, 1800000000);
+t('plain-only message is text/plain', str_contains($plain, 'Content-Type: text/plain; charset=UTF-8') && !str_contains($plain, 'multipart'));
+$bad = function (array $o) { try { Mailer::build($o + ['from_email' => 'me@x.com', 'to_email' => 'a@x.com', 'subject' => 's', 'text' => 't']); return false; } catch (InvalidArgumentException $e) { return true; } };
+t('rejects invalid / injected addresses', $bad(['to_email' => "a@x.com\r\nBcc: z@x.com"]) && $bad(['to_email' => 'nope']) && $bad(['from_email' => '']));
+t('log transport "sends" without network', Mailer::send(['transport' => 'log'], ['from_email' => 'me@x.com', 'to_email' => 'a@x.com', 'subject' => 's', 'text' => 't'])[0] === true);
+t('smtp without host fails cleanly', Mailer::send(['transport' => 'smtp', 'host' => ''], ['from_email' => 'me@x.com', 'to_email' => 'a@x.com', 'subject' => 's', 'text' => 't'])[0] === false);
+t('merge fields', MailTemplates::render('Hi {first_name}, {topic_prefix} {nope}!', ['first_name' => 'Asha', 'topic' => 'the deck']) === 'Hi Asha,  (the deck) !');
+t('html escapes + links', str_contains(MailTemplates::toHtml("<script>x</script> https://a.com/x"), '&lt;script&gt;') && str_contains(MailTemplates::toHtml('see https://a.com/x'), '<a href="https://a.com/x">'));
+t('4 templates all render without leftovers', (function () { foreach (MailTemplates::all() as [$l, $s, $b]) if (preg_match('/\{\w+\}/', MailTemplates::render($s . $b, ['first_name' => 'A', 'my_name' => 'B']))) return false; return true; })());
+$d = Notifier::digestBody(Today::build([['severity' => 'overdue', 'ts' => 1, 'type' => 'followup', 'title' => 'Call Asha', 'when' => 'Mon', 'key' => 'a']], 0), 'Kumar', 'https://c.example', 1800000000);
+t('digest lists items and links back', $d && str_contains($d['text'], '[OVERDUE] Call Asha') && str_contains($d['text'], 'https://c.example/') && str_contains($d['subject'], '1 overdue'));
+t('empty digest is not sent', Notifier::digestBody(Today::build([], 0), 'K', '', 1) === null);
+$rb = Notifier::reminderBody(['first_name' => 'Asha', 'title' => 'Proposal', 'scheduled_at' => '2027-01-05 15:00:00', 'kind' => 'meeting', 'location' => 'Zoom', 'agenda' => 'Scope'], 'Kumar');
+t('reminder body has when/where/agenda', str_contains($rb['text'], 'Tuesday, 5 January 2027 at 3:00 PM') && str_contains($rb['text'], 'Where: Zoom') && str_contains($rb['subject'], 'Proposal'));
+putenv('TFL_MAIL_KEY_FILE=' . sys_get_temp_dir() . '/tfl-test-' . getmypid() . '.key');
+$enc = Secret::encrypt('s3cret!'); $tamper = substr($enc, 0, -3) . 'AAA';
+t('secret round-trips and is not plaintext', Secret::decrypt($enc) === 's3cret!' && !str_contains($enc, 's3cret') && Secret::encrypt('s3cret!') !== $enc);
+t('tampered secret decrypts to empty', Secret::decrypt($tamper) === '' && Secret::decrypt('') === '' && Secret::decrypt('plain') === '');
+@unlink(Secret::keyFile());
 
 echo PHP_EOL . "$pass passed, $fail failed" . PHP_EOL;
 exit($fail ? 1 : 0);

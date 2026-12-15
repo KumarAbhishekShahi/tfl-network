@@ -46,6 +46,12 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 | NET-03 | Reusable renderer (`graph.js`) — hub page "Who powers…" mini-map (CR-0003) | `assets/js/graph.js` | smoke | ✅ |
 | DSH-02 | "Today" panel: overdue → due today → reconnect nudges, tick/snooze/email inline, progress bar, next-best-action hints (CR-0005) | `Services/Today`, `/` | unit ×7, flows ×4 | ✅ |
 | UX-04 | Keyboard shortcuts (`/` search, `n` quick add, `g d/p/f/c/o/m/n/k`), People "overdue / never contacted" filters and pagination (60/page) (CR-0005) | `app.js`, `/people?due=` | smoke, flows | ✅ |
+| NTF-01 | Daily "Today" email digest to the owner, sent by cron (CR-0006) | `Services/Notifier`, `tools/send-due.php` | unit, mail.php | ✅ |
+| EML-01 | Mailer: SMTP (SSL/STARTTLS/AUTH), PHP mail(), log transport; header-injection safe, UTF-8, multipart (CR-0006) | `Services/Mailer` | unit ×9, mail.php (fake SMTP) | ✅ |
+| EML-02 | Outbox: every email recorded; queued/sent/failed/skipped/cancelled; retry with back-off, cancel (CR-0006) | `/outbox`, `outbox` table | flows, mail.php | ✅ |
+| EML-03 | Reminder emails to contacts N hours before a follow-up (opt-in per follow-up, once only) (CR-0006) | `Notifier::queueReminders` | mail.php, flows | ✅ |
+| EML-04 | Compose to a person with templates + send now / later; logged as a conversation (CR-0006) | `POST /people/{id}/email`, `MailTemplates` | flows, unit | ✅ |
+| EML-05 | Safety: per-contact opt-out, daily cap, encrypted SMTP password, CSRF (CR-0006) | settings → Email | flows, mail.php, unit | ✅ |
 | CAL-01 | Month calendar (meetings, commitments, deal steps, birthdays) | `/calendar` | smoke | ✅ |
 | SRC-01 | Global search page + Ctrl/⌘-K command palette | `/search`, `/api/search` | smoke | ✅ |
 | **DAT-01** | CSV import (LinkedIn/Google/generic) with dedupe + tag | `Services/ImportExport` | unit ×6, flows | ✅ |
@@ -63,7 +69,6 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 | ID | Feature | Status |
 |---|---|---|
 | AI-01 | AI summary of a conversation + drafted follow-up message | 📝 |
-| NTF-01 | Daily email digest (cron) | 📝 |
 | CAL-02 | Google Calendar two-way sync | 📝 |
 | AUTH-05 | TOTP two-factor login | 📝 |
 | INT-03 | WhatsApp / email ingestion into conversations | 📝 |

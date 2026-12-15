@@ -69,6 +69,7 @@
       <label class="span-2">Location / link<input name="location" placeholder="Office, Zoom link, phone"></label>
       <label class="span-2">Agenda<textarea name="agenda" placeholder="What do you want out of it?"></textarea></label>
       <label class="span-2">Prep notes<textarea name="prep_notes" placeholder="Things to read, bring or check first"></textarea></label>
+      <label class="span-2">Email a reminder to them<select name="email_reminder_hours"><option value="">No — only remind me</option><option value="2">Yes, 2 hours before</option><option value="24">Yes, 1 day before</option><option value="48">Yes, 2 days before</option></select></label>
     </div></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary"><?= icon('calendar-check') ?>Schedule</button></div>
   </form>

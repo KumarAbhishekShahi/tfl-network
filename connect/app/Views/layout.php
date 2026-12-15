@@ -7,11 +7,12 @@ $is = fn(string $p) => $p === '/' ? $path === '/' : str_starts_with($path, $p);
 $nOverdue = (int) DB::val("SELECT COUNT(*) FROM followups WHERE status='scheduled' AND scheduled_at < NOW()");
 $nOnMe = (int) DB::val("SELECT COUNT(*) FROM commitments WHERE owner='me' AND status='open' AND due_date <= CURDATE()");
 $nAsks = (int) DB::val("SELECT COUNT(*) FROM asks WHERE status='open'");
+$nMailFail = (int) DB::val("SELECT COUNT(*) FROM outbox WHERE status = 'failed'");
 $contactOpts = Contacts::options();
 $nav = [
   'Overview' => [['/', 'layout-dashboard', 'Dashboard'], ['/network', 'share-2', 'Network map'], ['/calendar', 'calendar-days', 'Calendar']],
   'Relationships' => [['/people', 'users', 'People'], ['/orgs', 'building-2', 'Organisations'], ['/interactions', 'messages-square', 'Conversations'], ['/referrals', 'git-fork', 'Referrals & intros']],
-  'Action' => [['/followups', 'calendar-clock', 'Follow-ups', $nOverdue, 'red'], ['/commitments', 'list-checks', 'On me / On them', $nOnMe]],
+  'Action' => [['/followups', 'calendar-clock', 'Follow-ups', $nOverdue, 'red'], ['/commitments', 'list-checks', 'On me / On them', $nOnMe], ['/outbox', 'mail', 'Email outbox', $nMailFail, 'red']],
   'Growth' => [['/opportunities', 'target', 'Opportunities'], ['/projects', 'folder-kanban', 'Projects'], ['/pillars', 'layers', 'Pillars'], ['/asks', 'megaphone', 'Asks', $nAsks], ['/match', 'sparkles', 'Who can help?']],
 ];
 $cmdStatic = [];

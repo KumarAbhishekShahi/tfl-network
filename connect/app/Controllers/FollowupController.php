@@ -81,6 +81,7 @@ final class FollowupController
             'title' => trim((string) input('title')) ?: 'Follow up',
             'scheduled_at' => date('Y-m-d H:i:s', strtotime((string) input('scheduled_at'))),
             'duration_min' => max(5, min(600, (int) input('duration_min', 30))),
+            'email_reminder_hours' => in_array((int) input('email_reminder_hours'), [2, 24, 48], true) ? (int) input('email_reminder_hours') : null,
             'location' => nullable(input('location')), 'agenda' => nullable(input('agenda')), 'prep_notes' => nullable(input('prep_notes')),
         ];
     }

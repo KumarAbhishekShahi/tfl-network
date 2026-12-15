@@ -34,6 +34,7 @@
           <label>Role / title<input name="role" value="<?= $v('role') ?>"></label>
           <label>City<input name="city" value="<?= $v('city') ?>"></label>
           <label>Email<input type="email" name="email" value="<?= $v('email') ?>"></label>
+          <label class="check" style="align-self:end"><input type="hidden" name="email_optout_present" value="1"><input type="checkbox" name="email_optout" value="1" <?= !empty($c['email_optout']) ? 'checked' : '' ?>> Do not email this person automatically</label>
           <label>Phone<input name="phone" value="<?= $v('phone') ?>" placeholder="+91…"></label>
           <label>WhatsApp<input name="whatsapp" value="<?= $v('whatsapp') ?>" placeholder="Same as phone if blank"></label>
           <label>LinkedIn<input name="linkedin" value="<?= $v('linkedin') ?>" placeholder="linkedin.com/in/…"></label>

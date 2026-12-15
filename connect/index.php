@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use App\Core\{Router, View};
-use App\Controllers\{AuthController as A, DashboardController as D, PeopleController as P, OrgController as O, InteractionController as I,
+use App\Controllers\{MailController as M, AuthController as A, DashboardController as D, PeopleController as P, OrgController as O, InteractionController as I,
     FollowupController as F, CommitmentController as C, ReferralController as R, OpportunityController as Op, ProjectController as Pr,
     PillarController as Pi, AskController as Ak, ExploreController as X, SettingsController as S};
 
@@ -91,6 +91,14 @@ $r->get('/network', [X::class, 'network']);
 $r->get('/calendar', [X::class, 'calendar']);
 $r->get('/search', [X::class, 'search']);
 $r->get('/guide', [X::class, 'guide']);
+
+$r->get('/outbox', [M::class, 'outbox']);
+$r->post('/outbox/{id}/retry', [M::class, 'retry']);
+$r->post('/outbox/{id}/cancel', [M::class, 'cancel']);
+$r->post('/people/{id}/email', [M::class, 'compose']);
+$r->post('/settings/email', [M::class, 'saveSettings']);
+$r->post('/settings/email/test', [M::class, 'test']);
+$r->post('/settings/email/run', [M::class, 'runNow']);
 
 $r->get('/settings', [S::class, 'index']);
 $r->post('/settings/profile', [S::class, 'profile']);
