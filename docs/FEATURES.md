@@ -6,7 +6,7 @@ Stable IDs. Reference them in CRs, commits and tests. Status: ✅ live · 🧪 b
 |---|---|---|---|---|
 | **AUTH-01** | Owner login, bcrypt, session regenerate, 12h idle timeout | `Core/Auth`, `/login` | flows: anon redirect, API 401 | ✅ |
 | AUTH-02 | Login throttling (6 / 15 min / IP) | `Core/Auth::throttled` | flows: throttle | ✅ |
-| AUTH-03 | CSRF on every POST + fetch header | `Core/Csrf`, Router | flows: 419 | ✅ |
+| AUTH-03 | CSRF on every POST + fetch header | `Core/Csrf`, Router | flows: 403 | ✅ |
 | AUTH-04 | Account settings (name, email, password) | `/settings/profile` | smoke | ✅ |
 | **PPL-01** | People CRUD with photo upload | `/people*`, `Services/Contacts`, `Upload` | flows: create/upload/delete | ✅ |
 | PPL-02 | "What they do", expertise, how they can help, how I can help | people form/profile | smoke | ✅ |

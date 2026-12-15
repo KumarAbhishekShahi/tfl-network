@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3', extensions: pdo_mysql, gd, mbstring, coverage: none }
+        with: { php-version: '8.3', extensions: 'pdo_mysql, gd, mbstring', coverage: none }
       - name: Quick checks (lint + unit)
         run: bash tests/run-all.sh --quick
       - name: Install app (CLI installer)

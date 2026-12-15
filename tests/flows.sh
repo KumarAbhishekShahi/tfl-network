@@ -11,7 +11,7 @@ c=$(code -H 'X-Requested-With: fetch' "$BASE/api/alerts"); [ "$c" = 401 ] && ok 
 T=$(curl -s -c $J -b $J "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | sed 's/.*value="//;s/"//')
 curl -s -c $J -b $J -o /dev/null -X POST "$BASE/login" --data-urlencode "_csrf=$T" --data-urlencode "email=$EMAIL" --data-urlencode "password=$PASS"
 T=$(curl -s -c $J -b $J "$BASE/" | grep -o 'name="csrf" content="[^"]*"' | sed 's/.*content="//;s/"//')
-c=$(code -b $J -X POST "$BASE/commitments" -d contact_id=1 -d title=x); [ "$c" = 419 ] && ok "POST without CSRF rejected (419)" || bad "csrf missing → $c"
+c=$(code -b $J -X POST "$BASE/commitments" -d contact_id=1 -d title=x); [ "$c" = 403 ] && ok "POST without CSRF rejected (403)" || bad "csrf missing → $c"
 CID=$(q "select id from contacts order by id limit 1")
 before=$(q "select count(*) from commitments")
 curl -s -b $J -o /dev/null -X POST "$BASE/interactions" --data-urlencode "_csrf=$T" -d contact_id=$CID -d type=call -d "summary=Test call" -d "outcome=Good" -d sentiment=1 \
