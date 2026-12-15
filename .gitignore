@@ -1,0 +1,7 @@
+# Secrets & runtime data — never commit
+config/config.php
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/.gitkeep
+*.log
+.DS_Store

@@ -1,0 +1,7 @@
+# Never execute anything uploaded here
+Options -Indexes -ExecCGI
+php_flag engine off
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+<FilesMatch "\.(?!(jpe?g|png|webp|gif)$)[^.]+$">
+  Require all denied
+</FilesMatch>

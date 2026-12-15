@@ -1,0 +1,2 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Error · TFL Connect</title><link rel="stylesheet" href="/assets/css/app.css"></head>
+<body class="auth-body"><div class="auth-wrap"><div class="auth-card center"><img src="/assets/img/logo.svg" width="56" alt=""><h1 style="margin-top:14px">Something went wrong</h1><p class="muted"><?= e($msg ?? '') ?></p><a class="btn btn-primary" href="/">Try again</a></div></div></body></html>

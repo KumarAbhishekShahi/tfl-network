@@ -1,0 +1,15 @@
+{
+  "name": "TFL Connect — The Final Leap network",
+  "short_name": "TFL Connect",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1640",
+  "theme_color": "#0B1640",
+  "description": "Relationship hub for The Final Leap: people, follow-ups, commitments, referrals and opportunities.",
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
